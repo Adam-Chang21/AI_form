@@ -1,0 +1,160 @@
+"""detect_fields(doc) → list[FieldCandidate]（規格第 5 節）。
+
+步驟：① 儲存格分類 → ② 表格型規則 → ③ 行內樣式規則 → ④ 型別推斷 → ⑤ 合併與去重 →【LLM-H2】
+"""
+from __future__ import annotations
+
+from ..config import get_config
+from ..ir import Document, Paragraph, Table
+from ..models import Anchor, FieldCandidate, Location
+from ..text_utils import clean_label
+from . import llm_hooks
+from .classify import classify_text
+from .inline_rules import detect_in_cell, detect_in_paragraph
+from .table_rules import TableContext, apply_table_rules
+from .type_infer import infer_type
+
+__all__ = ["detect_fields", "merge_and_dedupe", "infer_anchor", "PRIORITY"]
+
+# 同一個填寫位置被多條規則命中時的優先序（前者優先）。I5 屬於 I2 的附屬欄位，與 I2 同級。
+PRIORITY = ["T3", "I2", "I5", "I4", "T1", "T4", "I1", "T2", "I3"]
+INFERRED_RULES = {"T1", "T2", "T4", "I1", "I5"}
+NOTE_NESTED = "含巢狀表格，請人工確認"
+NOTE_DUP = "標籤重複，已依出現順序編號"
+
+
+def detect_fields(doc: Document, cfg: dict | None = None) -> list[FieldCandidate]:
+    cfg = cfg or get_config()
+    dcfg = cfg.get("detect", {})
+    max_len = dcfg.get("label_max_len", 12)
+    cb_len = dcfg.get("checkbox_label_max_len", 30)
+    out: list[FieldCandidate] = []
+    for bi, block in enumerate(doc.blocks):
+        if isinstance(block, Table):
+            out += _detect_table(block, bi, dcfg, max_len, cb_len)
+        else:
+            out += detect_in_paragraph(doc, bi, block, cb_len)
+
+    # ④ 型別推斷（I2～I4 已確定型別者不再推斷）
+    for c in out:
+        if c.detected_by in INFERRED_RULES:
+            g = infer_type(c.label)
+            c.type, c.format_hint, c.type_uncertain = g.type, g.format_hint, g.uncertain
+
+    out = merge_and_dedupe(out)
+    out = llm_hooks.infer_types(out, doc, cfg)              # 【LLM-H2】本版原樣回傳
+    for c in out:
+        if c.type_uncertain:
+            c.add_note("型別不確定")
+        for ch in c.children:
+            if ch.type_uncertain:
+                ch.add_note("型別不確定")
+    return out
+
+
+def _detect_table(table: Table, bi: int, dcfg: dict, max_len: int, cb_len: int) -> list[FieldCandidate]:
+    ctx = TableContext.build(table, bi, max_len)
+    cands = apply_table_rules(ctx, dcfg.get("enable_detail_table", True), dcfg.get("detail_min_blank_rows", 2))
+    for cell in sorted(table.cells, key=lambda c: (c.row, c.col)):
+        if ctx.cls(cell) == "inline" and not ctx.is_used(cell):
+            found = detect_in_cell(ctx, cell, cb_len)
+            if found:
+                ctx.use(cell)
+            cands += found
+    for c in cands:
+        cell = table.cell_at(c.location.row, c.location.col)
+        if cell is not None and cell.nested:
+            c.add_note(NOTE_NESTED)
+    return cands
+
+
+# ---------------------------------------------------------------- ⑤ 合併與去重
+
+def _order_key(c: FieldCandidate) -> tuple:
+    loc = c.location
+    return (loc.block if loc.block is not None else 10**9,
+            loc.row if loc.row is not None else -1,
+            loc.col if loc.col is not None else -1,
+            loc.paragraph if loc.paragraph is not None else -1,
+            loc.span[0] if loc.span else -1)
+
+
+def _overlaps(a: FieldCandidate, b: FieldCandidate) -> bool:
+    if {a.detected_by, b.detected_by} == {"I2", "I5"}:
+        return False                             # I5 是 I2 的附屬欄位
+    la, lb = a.location, b.location
+    if (la.block, la.row, la.col) != (lb.block, lb.row, lb.col):
+        return False
+    if la.paragraph is not None and lb.paragraph is not None and la.paragraph != lb.paragraph:
+        return False
+    if la.span is None or lb.span is None:
+        return True
+    (s1, e1), (s2, e2) = la.span, lb.span
+    if s1 == e1 or s2 == e2:                     # 長度 0 的區段（繪製底線的插入點）
+        return s1 == s2 or (s1 < s2 < e1) or (s2 < s1 < e2)
+    return s1 < e2 and s2 < e1
+
+
+def merge_and_dedupe(cands: list[FieldCandidate]) -> list[FieldCandidate]:
+    rank = {r: i for i, r in enumerate(PRIORITY)}
+    kept: list[FieldCandidate] = []
+    for c in sorted(cands, key=lambda c: (rank.get(c.detected_by, len(PRIORITY)), _order_key(c))):
+        if any(_overlaps(c, k) for k in kept):
+            continue
+        kept.append(c)
+    kept.sort(key=_order_key)
+    # 標籤重複時，依出現順序在顯示名稱後加上（2）（3）
+    seen: dict[str, int] = {}
+    for c in kept:
+        n = seen.get(c.label, 0) + 1
+        seen[c.label] = n
+        if n > 1:
+            c.label = f"{c.label}（{n}）"
+            c.add_note(NOTE_DUP)
+    return kept
+
+
+# ---------------------------------------------------------------- 手動新增欄位的 anchor
+
+def infer_anchor(doc: Document, loc: Location, label_max_len: int = 12) -> Anchor | None:
+    """依位置自動推算 anchor：取該位置左側或上方最近的 label 儲存格或文字。"""
+    if loc.block is not None and 0 <= loc.block < len(doc.blocks):
+        block = doc.blocks[loc.block]
+        if isinstance(block, Table) and loc.row is not None and loc.col is not None:
+            cell = block.cell_at(loc.row, loc.col)
+            if cell is None:
+                return None
+            if loc.span and loc.paragraph is not None and loc.paragraph < len(cell.paragraphs):
+                before = clean_label(cell.paragraphs[loc.paragraph][: loc.span[0]])
+                if before:
+                    return Anchor(label_text=before[-label_max_len:], direction="inline")
+            for nb, direction in ((block.left_of(cell), "right"), (block.above(cell), "below")):
+                if nb is not None and classify_text(nb.text, label_max_len) == "label":
+                    return Anchor(label_text=clean_label(nb.text), direction=direction)
+            return None
+        if isinstance(block, Paragraph):
+            end = loc.span[0] if loc.span else len(block.text)
+            before = clean_label(block.text[:end])
+            if before:
+                return Anchor(label_text=before[-label_max_len:], direction="inline")
+            return None
+    # PDF 手動框選區域：同一頁中，左側同高度或上方最近的文字
+    if loc.page is not None and loc.bbox is not None:
+        x0, top, x1, bottom = loc.bbox
+        best = None
+        for b in doc.blocks:
+            if not isinstance(b, Paragraph) or b.page != loc.page or b.bbox is None:
+                continue
+            bx0, btop, bx1, bbottom = b.bbox
+            same_line = btop < bottom and bbottom > top and bx1 <= x0 + 2
+            above = bbottom <= top + 2 and bx0 < x1 and bx1 > x0
+            if not (same_line or above):
+                continue
+            d = (x0 - bx1) if same_line else (top - bbottom) + 1000
+            if best is None or d < best[0]:
+                best = (d, b, "right" if same_line else "below")
+        if best:
+            text = clean_label(best[1].text)
+            if text:
+                return Anchor(label_text=text[-label_max_len:], direction=best[2])
+    return None
