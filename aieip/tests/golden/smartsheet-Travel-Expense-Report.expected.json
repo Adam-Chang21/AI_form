@@ -1,0 +1,370 @@
+{
+ "template": "smartsheet-Travel-Expense-Report.xlsx",
+ "source": "template/collected/smartsheet/IC-Travel-Expense-Report-Template-8739.xlsx",
+ "description": "Travel Expense Report（Smartsheet 範本，Excel）。各區塊為整列標題＋標籤在上、填寫格在下；Mileage Expense Details（6 列，Vehicle Type 與 Odometer Reading 有子表頭，Total Miles 為公式）與 Travel Expense Details（7 列，Daily Totals 為公式）是明細表；Category Totals、Subtotal、Total 為公式；Advances 為輸入。C12～C19 多為列印範圍內的空白欄。已處理：清除範例值（Reimbursement Rate 的 0、Vehicle Type 的 X、前兩列日期的 XX/XX/XX、明細與 Advances 的 0），公式格保留。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "公式格（自動計算，例如 Total Miles、Category Totals）也是欄位"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.52,
+   "recall": 0.48
+  }
+ },
+ "fields": [
+  {
+   "label": "Reporting Period And Travel Information",
+   "type": "group",
+   "children": [
+    {
+     "label": "Starting Date",
+     "type": "date",
+     "at": "S1/T1/R4/C1"
+    },
+    {
+     "label": "Ending Date",
+     "type": "date",
+     "at": "S1/T1/R4/C3"
+    },
+    {
+     "label": "Travel From",
+     "type": "text",
+     "at": "S1/T1/R4/C5"
+    },
+    {
+     "label": "Travel To",
+     "type": "text",
+     "at": "S1/T1/R4/C6"
+    },
+    {
+     "label": "Purpose",
+     "type": "text",
+     "at": "S1/T1/R4/C8"
+    }
+   ]
+  },
+  {
+   "label": "Submitted By",
+   "type": "group",
+   "children": [
+    {
+     "label": "Name",
+     "type": "text",
+     "at": "S1/T1/R7/C1"
+    },
+    {
+     "label": "Title",
+     "type": "text",
+     "at": "S1/T1/R7/C2"
+    },
+    {
+     "label": "Department",
+     "type": "text",
+     "at": "S1/T1/R7/C3"
+    },
+    {
+     "label": "Phone",
+     "type": "text",
+     "at": "S1/T1/R7/C4"
+    },
+    {
+     "label": "Employee ID",
+     "type": "text",
+     "at": "S1/T1/R7/C5"
+    }
+   ]
+  },
+  {
+   "label": "Submitted To",
+   "type": "group",
+   "children": [
+    {
+     "label": "Manager",
+     "type": "text",
+     "at": "S1/T1/R7/C6"
+    },
+    {
+     "label": "Manager Title",
+     "type": "text",
+     "at": "S1/T1/R7/C9"
+    },
+    {
+     "label": "Phone",
+     "type": "text",
+     "at": "S1/T1/R7/C11"
+    }
+   ]
+  },
+  {
+   "label": "Mileage Reimbursement",
+   "type": "group",
+   "children": [
+    {
+     "label": "Reimbursement Rate",
+     "type": "number",
+     "at": "S1/T1/R10/C1"
+    },
+    {
+     "label": "Total Miles",
+     "type": "number",
+     "at": "S1/T1/R10/C3"
+    },
+    {
+     "label": "Total Mileage Reimbursement",
+     "type": "number",
+     "at": "S1/T1/R10/C4"
+    }
+   ]
+  },
+  {
+   "label": "Travel Expense Reimbursement",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Travel Reimbursement",
+     "type": "number",
+     "at": "S1/T1/R10/C8"
+    }
+   ]
+  },
+  {
+   "label": "Mileage Expense Details",
+   "type": "detail_table",
+   "at": "S1/T1/R15/C1",
+   "children": [
+    {
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "label": "Vehicle",
+     "type": "text"
+    },
+    {
+     "label": "Vehicle Type",
+     "type": "group",
+     "children": [
+      {
+       "label": "Rental",
+       "type": "checkbox"
+      },
+      {
+       "label": "Work",
+       "type": "checkbox"
+      },
+      {
+       "label": "Personal",
+       "type": "checkbox"
+      }
+     ]
+    },
+    {
+     "label": "Odometer Reading",
+     "type": "group",
+     "children": [
+      {
+       "label": "Start",
+       "type": "number"
+      },
+      {
+       "label": "End",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "Total Miles",
+     "type": "number"
+    },
+    {
+     "label": "Comments",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "Travel Expense Details",
+   "type": "detail_table",
+   "at": "S1/T1/R23/C1",
+   "children": [
+    {
+     "label": "Date",
+     "type": "date"
+    },
+    {
+     "label": "Description",
+     "type": "text"
+    },
+    {
+     "label": "Lodging",
+     "type": "number"
+    },
+    {
+     "label": "Meals",
+     "type": "number"
+    },
+    {
+     "label": "Supplies",
+     "type": "number"
+    },
+    {
+     "label": "Parking",
+     "type": "number"
+    },
+    {
+     "label": "Airfare",
+     "type": "number"
+    },
+    {
+     "label": "Transportation",
+     "type": "number"
+    },
+    {
+     "label": "Rental Vehicle",
+     "type": "number"
+    },
+    {
+     "label": "Mileage Tracking",
+     "type": "number"
+    },
+    {
+     "label": "Ride-Share Costs",
+     "type": "number"
+    },
+    {
+     "label": "Other",
+     "type": "number"
+    },
+    {
+     "label": "Daily Totals",
+     "type": "number"
+    },
+    {
+     "label": "Comments",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "Category Totals",
+   "type": "group",
+   "children": [
+    {
+     "label": "Lodging",
+     "type": "number",
+     "at": "S1/T1/R30/C4"
+    },
+    {
+     "label": "Meals",
+     "type": "number",
+     "at": "S1/T1/R30/C5"
+    },
+    {
+     "label": "Supplies",
+     "type": "number",
+     "at": "S1/T1/R30/C6"
+    },
+    {
+     "label": "Parking",
+     "type": "number",
+     "at": "S1/T1/R30/C8"
+    },
+    {
+     "label": "Airfare",
+     "type": "number",
+     "at": "S1/T1/R30/C10"
+    },
+    {
+     "label": "Transportation",
+     "type": "number",
+     "at": "S1/T1/R30/C11"
+    },
+    {
+     "label": "Rental Vehicle",
+     "type": "number",
+     "at": "S1/T1/R30/C12"
+    },
+    {
+     "label": "Mileage Tracking",
+     "type": "number",
+     "at": "S1/T1/R30/C13"
+    },
+    {
+     "label": "Ride-Share Costs",
+     "type": "number",
+     "at": "S1/T1/R30/C14"
+    },
+    {
+     "label": "Other",
+     "type": "number",
+     "at": "S1/T1/R30/C15"
+    }
+   ]
+  },
+  {
+   "label": "Subtotal",
+   "type": "number",
+   "at": "S1/T1/R31/C16"
+  },
+  {
+   "label": "Advances",
+   "type": "number",
+   "at": "S1/T1/R32/C16"
+  },
+  {
+   "label": "Total Travel Expenses Reimbursement",
+   "type": "number",
+   "at": "S1/T1/R33/C16"
+  },
+  {
+   "label": "Additional Notes - For Office Use Only",
+   "type": "text",
+   "at": "S1/T1/R36/C1"
+  },
+  {
+   "label": "Approval",
+   "type": "group",
+   "children": [
+    {
+     "label": "Requested By",
+     "type": "text",
+     "at": "S1/T1/R40/C1"
+    },
+    {
+     "label": "Signature",
+     "type": "text",
+     "at": "S1/T1/R40/C3"
+    },
+    {
+     "label": "Date",
+     "type": "date",
+     "at": "S1/T1/R40/C5"
+    },
+    {
+     "label": "Approved By",
+     "type": "text",
+     "at": "S1/T1/R42/C1"
+    },
+    {
+     "label": "Signature",
+     "type": "text",
+     "at": "S1/T1/R42/C3"
+    },
+    {
+     "label": "Date",
+     "type": "date",
+     "at": "S1/T1/R42/C5"
+    }
+   ]
+  }
+ ]
+}

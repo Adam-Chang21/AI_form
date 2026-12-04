@@ -1,0 +1,189 @@
+{
+ "template": "101form-開工報告單.docx",
+ "source": "template/collected/101form/生產製造/開工報告單.docx",
+ "description": "開工報告單（101form）。左標籤右填寫格；中段兩列為報告文字，「我司承建　的　項目」「本工程於　正式開工」中的留白是填寫處；其後填報單位等為冒號後留白；監理單位、建設單位為區塊標題。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "行內底線或留白沒有專用標籤時，標籤取緊鄰的文字：前方沒有可用的文字時取後方的文字"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.7
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "建設單位",
+   "type": "text",
+   "at": "T1/R3/C2",
+   "required": true
+  },
+  {
+   "label": "施工單位",
+   "type": "text",
+   "at": "T1/R3/C4",
+   "required": true
+  },
+  {
+   "label": "工程名稱",
+   "type": "text",
+   "at": "T1/R4/C2",
+   "required": true
+  },
+  {
+   "label": "工程地點",
+   "type": "text",
+   "at": "T1/R4/C4",
+   "required": true
+  },
+  {
+   "label": "建築面積",
+   "type": "number",
+   "at": "T1/R5/C2",
+   "required": true
+  },
+  {
+   "label": "層數",
+   "type": "number",
+   "at": "T1/R5/C4"
+  },
+  {
+   "label": "工程範圍",
+   "type": "text",
+   "at": "T1/R6/C2"
+  },
+  {
+   "label": "工程結構",
+   "type": "text",
+   "at": "T1/R6/C4"
+  },
+  {
+   "label": "計畫開工日期",
+   "type": "date",
+   "at": "T1/R7/C2",
+   "required": true
+  },
+  {
+   "label": "計畫竣工時間",
+   "type": "date",
+   "at": "T1/R7/C4",
+   "required": true
+  },
+  {
+   "label": "工程主要內容",
+   "type": "text",
+   "at": "T1/R8/C2",
+   "required": true
+  },
+  {
+   "label": "提前或推遲開工原因說明",
+   "type": "text",
+   "at": "T1/R9/C2",
+   "required": true
+  },
+  {
+   "label": "確認施工現場的場地、水、電、通訊等等項目，是否已達到開工條件",
+   "type": "text",
+   "at": "T1/R10/C2",
+   "required": true
+  },
+  {
+   "label": "我司承建",
+   "type": "text",
+   "at": "T1/R11/C1"
+  },
+  {
+   "label": "的",
+   "type": "text",
+   "at": "T1/R11/C1"
+  },
+  {
+   "label": "本工程於",
+   "type": "date",
+   "at": "T1/R12/C1"
+  },
+  {
+   "label": "填報單位",
+   "type": "text",
+   "at": "T1/R13/C1",
+   "required": true
+  },
+  {
+   "label": "項目負責人",
+   "type": "text",
+   "at": "T1/R14/C1",
+   "required": true
+  },
+  {
+   "label": "日期",
+   "type": "date",
+   "at": "T1/R15/C1",
+   "required": true
+  },
+  {
+   "label": "監理單位",
+   "type": "group",
+   "children": [
+    {
+     "label": "監理單位名稱",
+     "type": "text",
+     "at": "T1/R17/C2",
+     "required": true
+    },
+    {
+     "label": "監理工程師",
+     "type": "text",
+     "at": "T1/R17/C4",
+     "required": true
+    },
+    {
+     "label": "日期",
+     "type": "date",
+     "at": "T1/R18/C2",
+     "required": true
+    },
+    {
+     "label": "監理單位意見",
+     "type": "text",
+     "at": "T1/R19/C2"
+    }
+   ]
+  },
+  {
+   "label": "建設單位",
+   "type": "group",
+   "children": [
+    {
+     "label": "建設單位",
+     "type": "text",
+     "at": "T1/R21/C2"
+    },
+    {
+     "label": "日期",
+     "type": "date",
+     "at": "T1/R21/C4"
+    },
+    {
+     "label": "建設單位意見",
+     "type": "text",
+     "at": "T1/R22/C2"
+    }
+   ]
+  }
+ ]
+}

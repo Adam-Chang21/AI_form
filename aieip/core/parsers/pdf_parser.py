@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..config import section
-from ..ir import BBox, BlankSpan, Cell, Document, Paragraph, Table
+from ..ir import BBox, BlankSpan, Cell, Document, Page, Paragraph, Table
 from ..text_utils import is_pua
 from . import pdf_geometry, pdf_symbols
 from .errors import ParseError
@@ -266,11 +266,8 @@ def build_document(pages: list[PageData], cfg: dict | None = None, creator: str 
             warnings.append(f"第 {pno + 1} 頁旋轉 {page.rotation} 度，已依旋轉後的方向處理")
 
     items.sort(key=lambda it: it[0])
-    blocks = []
-    for i, (_, b) in enumerate(items):
-        b.index = i
-        blocks.append(b)
-    return Document(source_format="pdf", blocks=blocks, warnings=warnings,
+    page_nodes = [Page(number=pno, children=[b for k, b in items if k[0] == pno]) for pno in range(len(pages))]
+    return Document(source_format="pdf", children=page_nodes, warnings=warnings,
                     page_sizes=[(p.width, p.height) for p in pages])
 
 
@@ -311,12 +308,12 @@ def build_page(pno: int, page: PageData, chars: list[dict], cfg: dict | None = N
             paras = [ln.text for ln in lines] or [""]
             cells.append(Cell(row=gc.row, col=gc.col, rowspan=gc.rowspan, colspan=gc.colspan,
                               text="\n".join(paras), paragraphs=paras, bbox=gc.bbox))
-        tables.append(Table(index=0, n_rows=g.n_rows, n_cols=g.n_cols, cells=cells,
+        tables.append(Table(n_rows=g.n_rows, n_cols=g.n_cols, cells=cells,
                             page=pno, bbox=g.bbox))
 
     lines = group_lines(outside, cfg)
     spans = assign_blank_spans(lines, free_h, [g.bbox for g in grids], cfg)
-    paragraphs = [Paragraph(index=0, text=ln.text, page=pno, bbox=ln.bbox,
+    paragraphs = [Paragraph(text=ln.text, page=pno, bbox=ln.bbox,
                             blank_spans=spans.get(i, []), char_x=ln.char_x)
                   for i, ln in enumerate(lines)]
     return tables, paragraphs

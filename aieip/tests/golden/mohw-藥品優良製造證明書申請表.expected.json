@@ -1,0 +1,203 @@
+{
+ "template": "mohw-藥品優良製造證明書申請表.docx",
+ "source": "template/collected/mohw/藥品優良製造證明書申請表_0001079001.docx",
+ "description": "藥品優良製造證明書申請表（衛福部）。表格前有受文者、文號、申請日期與申請類別 □ 選項；表一申請廠商基本資料（地址格內有郵遞區號與縣市路段樓的固定字、身分證統一編號逐字分格）；表二製造廠基本資料（廠址分國別／國內／國外三列）。表頭「表一：」「表二：」段落為區塊標題。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤",
+  "逐字分格的號碼（身分證統一編號）是一個欄位，at 列出所有格",
+  "地址格內印有郵遞區號、縣市、路段等固定字時，整格是一個欄位"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.69
+  }
+ },
+ "fields": [
+  {
+   "label": "受文者",
+   "type": "text",
+   "at": "P3"
+  },
+  {
+   "label": "文號",
+   "type": "text",
+   "at": "P4"
+  },
+  {
+   "label": "申請日期",
+   "type": "date",
+   "at": "P5"
+  },
+  {
+   "label": "申請類別（請勾選）",
+   "type": "choice",
+   "at": "P6",
+   "options": [
+    "新申請",
+    "遺失補發",
+    "污損換發"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "申請廠商基本資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "名稱",
+     "type": "text",
+     "at": "T1/R1/C2"
+    },
+    {
+     "label": "藥商許可執照字號",
+     "type": "text",
+     "at": "T1/R2/C2"
+    },
+    {
+     "label": "地址",
+     "type": "text",
+     "at": "T1/R3/C2"
+    },
+    {
+     "label": "聯絡人",
+     "type": "text",
+     "at": "T1/R4/C2"
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T1/R5/C2"
+    },
+    {
+     "label": "傳真",
+     "type": "text",
+     "at": "T1/R6/C2"
+    },
+    {
+     "label": "E-Mail",
+     "type": "text",
+     "at": "T1/R7/C2"
+    },
+    {
+     "label": "負責人",
+     "type": "group",
+     "children": [
+      {
+       "label": "身分證統一編號",
+       "type": "text",
+       "at": [
+        "T1/R8/C3",
+        "T1/R8/C4",
+        "T1/R8/C5",
+        "T1/R8/C6",
+        "T1/R8/C7",
+        "T1/R8/C8",
+        "T1/R8/C9",
+        "T1/R8/C10",
+        "T1/R8/C11",
+        "T1/R8/C12"
+       ]
+      },
+      {
+       "label": "姓名",
+       "type": "text",
+       "at": "T1/R8/C14"
+      }
+     ]
+    },
+    {
+     "label": "印信戳記",
+     "type": "text",
+     "at": "T1/R9/C2"
+    }
+   ]
+  },
+  {
+   "label": "製造廠基本資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "產品類別",
+     "type": "choice",
+     "at": "T2/R1/C2",
+     "options": [
+      "製劑",
+      "原料藥"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "名稱",
+     "type": "text",
+     "at": "T2/R2/C2"
+    },
+    {
+     "label": "負責人",
+     "type": "text",
+     "at": "T2/R3/C2"
+    },
+    {
+     "label": "監製藥師",
+     "type": "text",
+     "at": "T2/R4/C2"
+    },
+    {
+     "label": "工廠登記證字號",
+     "type": "text",
+     "at": "T2/R5/C2"
+    },
+    {
+     "label": "最近一次GMP查廠日期",
+     "type": "date",
+     "at": "T2/R6/C2"
+    },
+    {
+     "label": "廠   址",
+     "type": "group",
+     "children": [
+      {
+       "label": "國別",
+       "type": "text",
+       "at": "T2/R7/C3"
+      },
+      {
+       "label": "國內製造廠",
+       "type": "text",
+       "at": "T2/R8/C3"
+      },
+      {
+       "label": "國外製造廠",
+       "type": "text",
+       "at": "T2/R9/C3"
+      }
+     ]
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T2/R10/C2"
+    },
+    {
+     "label": "傳真",
+     "type": "text",
+     "at": "T2/R11/C2"
+    },
+    {
+     "label": "E-Mail",
+     "type": "text",
+     "at": "T2/R12/C2"
+    }
+   ]
+  }
+ ]
+}

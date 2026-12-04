@@ -1,0 +1,217 @@
+{
+ "template": "mohw-藥品許可證展延申請書1031205.docx",
+ "source": "template/collected/mohw/藥品許可證展延申請書1031205_0000889000.docx",
+ "description": "藥品／醫療器材／含藥化粧品／化粧品色素許可證有效期間展延申請書與附冊（衛福部）。標題與主旨、附件中有多組 □ 選項（原檔「藥品」「製造」「藥事法」「藥物許可證」為預先勾選的 ■，已全部改為 □）；申請廠商格內冒號後留白與〈蓋章〉（「監製／管理者」為上下兩行合用的標籤）；附冊為 10 列明細表，有效期間與展延期間分年月日三格。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "行內底線或留白沒有專用標籤時，標籤取緊鄰的文字：前方沒有可用的文字時取後方的文字",
+  "「〈蓋章〉」是同一欄位的用印處，不另列欄位",
+  "選項沒有專用的題目文字時，以緊鄰的原文組成標籤（例如「輸入/製造」）",
+  "年、月、日分三格填寫的日期，在明細表中算一個欄位"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.93,
+   "recall": 0.7
+  }
+ },
+ "fields": [
+  {
+   "label": "許可證有效期間展延申請書",
+   "type": "choice",
+   "at": "P1",
+   "options": [
+    "藥      品",
+    "醫療器材",
+    "含藥化粧品",
+    "化粧品色素"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "輸入/製造",
+   "type": "choice",
+   "at": "P1",
+   "options": [
+    "輸入",
+    "製造"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "申 請 日 期",
+   "type": "date",
+   "at": "T1/R1/C5"
+  },
+  {
+   "label": "文       號",
+   "type": "text",
+   "at": "T1/R2/C5"
+  },
+  {
+   "label": "主    旨",
+   "type": "group",
+   "children": [
+    {
+     "label": "依",
+     "type": "choice",
+     "at": "T1/R3/C2",
+     "options": [
+      "「藥事法」",
+      "「化粧品衛生管理條例」"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "申請",
+     "type": "choice",
+     "at": "T1/R3/C2",
+     "options": [
+      "藥物許可證",
+      "含藥化粧品、化粧品色素"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "附    件",
+   "type": "group",
+   "children": [
+    {
+     "label": "附冊乙份共",
+     "type": "number",
+     "at": "T1/R4/C2/P1"
+    },
+    {
+     "label": "附件",
+     "type": "choice",
+     "at": "T1/R4/C2/P2",
+     "options": [
+      "藥物許可證",
+      "含藥化粧品、化粧品色素"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "共",
+     "type": "number",
+     "at": "T1/R4/C2/P2"
+    }
+   ]
+  },
+  {
+   "label": "備   註",
+   "type": "text",
+   "at": "T1/R4/C5"
+  },
+  {
+   "label": "申請廠商",
+   "type": "group",
+   "children": [
+    {
+     "label": "廠商名稱",
+     "type": "text",
+     "at": "T1/R5/C2/P1"
+    },
+    {
+     "label": "負責人",
+     "type": "text",
+     "at": "T1/R5/C2/P2"
+    },
+    {
+     "label": "地    址",
+     "type": "text",
+     "at": "T1/R5/C2/P4"
+    },
+    {
+     "label": "監製/管理者",
+     "type": "text",
+     "at": "T1/R5/C2/P5"
+    },
+    {
+     "label": "電    話",
+     "type": "text",
+     "at": "T1/R5/C2/P6"
+    }
+   ]
+  },
+  {
+   "label": "衛生局加蓋章戳或註明事項",
+   "type": "text",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "附冊",
+   "type": "group",
+   "children": [
+    {
+     "label": "展延附冊",
+     "type": "choice",
+     "at": "P4",
+     "options": [
+      "藥      品",
+      "醫療器材",
+      "含藥化粧品",
+      "化粧品色素"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "輸入/製造",
+     "type": "choice",
+     "at": "P4",
+     "options": [
+      "輸入",
+      "製造"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "明細表",
+     "type": "detail_table",
+     "at": "T3/R3/C1",
+     "children": [
+      {
+       "label": "類    別",
+       "type": "text"
+      },
+      {
+       "label": "品  名(中、英文)",
+       "type": "text"
+      },
+      {
+       "label": "許可證字號(備查文件字號)",
+       "type": "text"
+      },
+      {
+       "label": "有效期間",
+       "type": "date"
+      },
+      {
+       "label": "展延期間",
+       "type": "date"
+      },
+      {
+       "label": "審 核 結 果",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "label": "第",
+     "type": "number",
+     "at": "P5"
+    }
+   ]
+  }
+ ]
+}

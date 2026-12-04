@@ -1,0 +1,283 @@
+{
+ "template": "smartsheet-Nonprofit-RFQ.docx",
+ "source": "template/collected/smartsheet/ic-microsoft-word-nonprofit-rfq-template_word-12139.docx",
+ "description": "Non-Profit RFQ（Smartsheet 範本，Word）。段落標題後接 1x1 表格（格內示範文字「Description」，即填寫處）或左標籤右填寫格的表格；第 7 段有「(Company Name)」「(description)」兩個示範文字；三個明細表（LINE 欄已預填 1～4）與 BUDGET、QUOTE SUBMISSION FORM 的合計格。已清除範例值：三個明細表第一列的 Description、$0.00、0，合計格的 $0.00，QUOTE VALID FOR 的「0」（保留「Days」）。 句中的發單公司示範文字（YOUR COMPANY NAME、[Name of Issuing Company]、頁尾聯絡人 Name／電話／Email 等）是發單公司事先改好的固定文字，不算欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "表格前的段落標題是表格內欄位的上層；明細表以段落標題為標籤，沒有標題時為「明細表」",
+  "句中的發單公司示範文字（YOUR COMPANY NAME、[Name of Issuing Company]、頁尾聯絡人 Name／電話／Email 等）是發單公司事先改好的固定文字，不算欄位。"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.67
+  }
+ },
+ "fields": [
+  {
+   "label": "COMPANY NAME",
+   "type": "text",
+   "at": "P2"
+  },
+  {
+   "label": "COMPANY ADDRESS",
+   "type": "text",
+   "at": "T1/R1/C2"
+  },
+  {
+   "label": "COMPANY PHONE",
+   "type": "text",
+   "at": "T1/R2/C2"
+  },
+  {
+   "label": "POINT OF CONTACT",
+   "type": "text",
+   "at": "T1/R3/C2"
+  },
+  {
+   "label": "REQUEST FOR QUOTATION NUMBER",
+   "type": "text",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "FOR PROCUREMENT OF",
+   "type": "text",
+   "at": "T2/R2/C2"
+  },
+  {
+   "label": "FUNDED BY",
+   "type": "text",
+   "at": "T2/R3/C2"
+  },
+  {
+   "label": "ISSUE DATE",
+   "type": "date",
+   "at": "T2/R4/C2"
+  },
+  {
+   "label": "CLOSING DATE",
+   "type": "date",
+   "at": "T2/R5/C2"
+  },
+  {
+   "label": "INTRODUCTION",
+   "type": "text",
+   "at": "T3/R1/C1"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": [
+    "T4/R2/C1",
+    "T4/R2/C2"
+   ],
+   "children": [
+    {
+     "label": "LINE",
+     "type": "number"
+    },
+    {
+     "label": "ITEM",
+     "type": "text"
+    },
+    {
+     "label": "PRODUCT SPECIFICATIONS",
+     "type": "text"
+    },
+    {
+     "label": "QUANTITY",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "BUDGET",
+   "type": "group",
+   "children": [
+    {
+     "label": "BUDGET",
+     "type": "detail_table",
+     "at": [
+      "T5/R2/C1",
+      "T5/R2/C2"
+     ],
+     "children": [
+      {
+       "label": "LINE",
+       "type": "number"
+      },
+      {
+       "label": "ITEM",
+       "type": "text"
+      },
+      {
+       "label": "UNIT COST (USD)",
+       "type": "number"
+      },
+      {
+       "label": "QUANTITY",
+       "type": "number"
+      },
+      {
+       "label": "TOTAL COST",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "ADDITONAL COSTS",
+     "type": "number",
+     "at": "T5/R10/C5"
+    },
+    {
+     "label": "SHIPPING AND HANDLING",
+     "type": "number",
+     "at": "T5/R11/C5"
+    },
+    {
+     "label": "INSURANCE",
+     "type": "number",
+     "at": "T5/R12/C5"
+    },
+    {
+     "label": "TOTAL BUDGET",
+     "type": "number",
+     "at": "T5/R13/C5"
+    }
+   ]
+  },
+  {
+   "label": "REQUIREMENTS AND CONDITIONS",
+   "type": "text",
+   "at": "T6/R1/C1"
+  },
+  {
+   "label": "QUOTE SUBMISSION",
+   "type": "text",
+   "at": "T7/R1/C1"
+  },
+  {
+   "label": "REJECTION OF AWARD",
+   "type": "text",
+   "at": "T8/R1/C1"
+  },
+  {
+   "label": "ELIGIBILITY AND DISCLAIMERS",
+   "type": "text",
+   "at": "T9/R1/C1"
+  },
+  {
+   "label": "COST OF PROVIDING QUOTES",
+   "type": "text",
+   "at": "T10/R1/C1"
+  },
+  {
+   "label": "CLARIFICATION AND AMENDMENTS OF REQUEST FOR QUOTATION",
+   "type": "text",
+   "at": "T11/R1/C1"
+  },
+  {
+   "label": "QUOTE SUBMISSION FORM",
+   "type": "group",
+   "children": [
+    {
+     "label": "RFQ NUMBER",
+     "type": "text",
+     "at": "T12/R1/C2"
+    },
+    {
+     "label": "ISSUE DATE",
+     "type": "date",
+     "at": "T12/R2/C2"
+    },
+    {
+     "label": "CLOSING DATE",
+     "type": "date",
+     "at": "T12/R3/C2"
+    },
+    {
+     "label": "明細表",
+     "type": "detail_table",
+     "at": [
+      "T13/R2/C1",
+      "T13/R2/C2"
+     ],
+     "children": [
+      {
+       "label": "LINE",
+       "type": "number"
+      },
+      {
+       "label": "ITEM",
+       "type": "text"
+      },
+      {
+       "label": "UOM",
+       "type": "text"
+      },
+      {
+       "label": "UNIT COST (USD)",
+       "type": "number"
+      },
+      {
+       "label": "QUANTITY",
+       "type": "number"
+      },
+      {
+       "label": "TOTAL COST",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "QUOTE VALID FOR",
+     "type": "number",
+     "at": "T13/R10/C6"
+    },
+    {
+     "label": "TOTAL PRICE",
+     "type": "number",
+     "at": "T13/R11/C6"
+    },
+    {
+     "label": "If applicable, indicate any deviations from the product, terms, conditions, etc., described in the RFQ.",
+     "type": "text",
+     "at": "T14/R1/C1"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "T15/R1/C2"
+    },
+    {
+     "label": "COMPANY",
+     "type": "text",
+     "at": "T15/R2/C2"
+    },
+    {
+     "label": "NAME AND TITLE",
+     "type": "text",
+     "at": "T15/R3/C2"
+    },
+    {
+     "label": "SIGNATURE",
+     "type": "text",
+     "at": "T15/R4/C2"
+    }
+   ]
+  },
+  {
+   "label": "ADDITIONAL REQUIRED CLAUSES",
+   "type": "text",
+   "at": "T16/R1/C1"
+  }
+ ]
+}

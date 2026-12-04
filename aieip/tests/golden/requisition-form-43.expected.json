@@ -1,0 +1,111 @@
+{
+ "template": "requisition-form-43.docx",
+ "source": "template/collected/templatelab/requisition-form-43.docx",
+ "description": "Material Stock Request Form。標籤後直接接底線（無冒號）；中間為明細表（第一欄無標題）；底部為公司兩地聯絡資料（固定文字，非欄位）。",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "fields": [
+  {
+   "label": "Company/Organization Name",
+   "type": "text",
+   "at": "P8"
+  },
+  {
+   "label": "Customer ID (if available)",
+   "type": "text",
+   "at": "P10"
+  },
+  {
+   "label": "Requested By",
+   "type": "text",
+   "at": "P12"
+  },
+  {
+   "label": "Contact Information (email, phone, fax)",
+   "type": "text",
+   "at": "P14"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": "T1/R2/C2",
+   "children": [
+    {
+     "label": "Item ID",
+     "type": "text"
+    },
+    {
+     "label": "Item Description",
+     "type": "text"
+    },
+    {
+     "label": "Qty to Stock/UOM",
+     "type": "text"
+    },
+    {
+     "label": "Reason for stocking",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "FOR INTERNAL USE ONLY",
+   "type": "group",
+   "children": [
+    {
+     "label": "Item ID",
+     "type": "text",
+     "at": "P22"
+    },
+    {
+     "label": "Item Description",
+     "type": "text",
+     "at": "P22"
+    }
+   ]
+  },
+  {
+   "label": "Minimum",
+   "type": "number",
+   "at": "P24"
+  },
+  {
+   "label": "Maximum",
+   "type": "number",
+   "at": "P24"
+  },
+  {
+   "label": "UOM",
+   "type": "text",
+   "at": "P24"
+  },
+  {
+   "label": "Location",
+   "type": "text",
+   "at": "P26"
+  },
+  {
+   "label": "Approved BY",
+   "type": "text",
+   "at": "P28"
+  },
+  {
+   "label": "Date",
+   "type": "date",
+   "at": "P28"
+  }
+ ]
+}

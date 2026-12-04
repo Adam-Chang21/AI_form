@@ -1,0 +1,210 @@
+{
+ "template": "requisition-form-04.docx",
+ "source": "template/collected/templatelab/requisition-form-04.docx",
+ "description": "採購申請單（神學院）。兩張表格＋中間兩段；選項以斜線分隔並註明「*Please delete accordingly」（刪去不適用者）。簽名欄為空白格、標籤在下一列。",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.75
+  }
+ },
+ "fields": [
+  {
+   "label": "Name",
+   "type": "text",
+   "at": "T1/R1/C2"
+  },
+  {
+   "label": "Department",
+   "type": "choice",
+   "at": "T1/R2/C2/P1",
+   "options": [
+    "Faculty",
+    "Library",
+    "Admin",
+    "Others"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "Others",
+     "type": "text",
+     "at": "T1/R2/C2/P3"
+    }
+   ]
+  },
+  {
+   "label": "Requisition Date",
+   "type": "date",
+   "at": "T1/R2/C5"
+  },
+  {
+   "label": "Request Delivery Date",
+   "type": "date",
+   "at": "T1/R2/C5"
+  },
+  {
+   "label": "Product / Service Requested",
+   "type": "text",
+   "at": "T1/R3/C2"
+  },
+  {
+   "label": "Purchase Cost",
+   "type": "group",
+   "children": [
+    {
+     "label": "QTY",
+     "type": "number",
+     "at": "T1/R4/C2"
+    },
+    {
+     "label": "Amount",
+     "type": "number",
+     "at": "T1/R4/C3"
+    }
+   ]
+  },
+  {
+   "label": "Frequency of Request",
+   "type": "choice",
+   "at": "T1/R4/C5/P1",
+   "options": [
+    "One Time",
+    "Monthly",
+    "Yearly"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R4/C5/P2"
+    }
+   ]
+  },
+  {
+   "label": "Reasons for Requisitions",
+   "type": "text",
+   "at": "T1/R5/C2"
+  },
+  {
+   "label": "Remarks",
+   "type": "text",
+   "at": "T1/R6/C2"
+  },
+  {
+   "label": "Requestor’s Signature / Date",
+   "type": "text",
+   "at": "T1/R7/C1"
+  },
+  {
+   "label": "Principal/Provost/Board of Council Approval",
+   "type": "text",
+   "at": "T1/R7/C4"
+  },
+  {
+   "label": "Admin Department",
+   "type": "choice",
+   "at": "P3",
+   "options": [
+    "Accept",
+    "Reject"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Reasons for Rejection",
+   "type": "text",
+   "at": "P4"
+  },
+  {
+   "label": "Received Date",
+   "type": "date",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "Budgeted",
+   "type": "choice",
+   "at": "T2/R1/C4",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Purchase Order No",
+   "type": "text",
+   "at": "T2/R2/C2"
+  },
+  {
+   "label": "PO Date",
+   "type": "date",
+   "at": "T2/R2/C4"
+  },
+  {
+   "label": "Supplier Name",
+   "type": "text",
+   "at": "T2/R3/C2"
+  },
+  {
+   "label": "Est Date of Arrival",
+   "type": "date",
+   "at": "T2/R4/C2"
+  },
+  {
+   "label": "Amount",
+   "type": "number",
+   "at": "T2/R4/C4"
+  },
+  {
+   "label": "Location",
+   "type": "text",
+   "at": "T2/R5/C2"
+  },
+  {
+   "label": "Fixed Asset",
+   "type": "choice",
+   "at": "T2/R6/C2",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Staff Asset Listing",
+   "type": "choice",
+   "at": "T2/R6/C4",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Remarks",
+   "type": "text",
+   "at": "T2/R7/C2"
+  },
+  {
+   "label": "Finance Approval / Date",
+   "type": "text",
+   "at": "T2/R8/C1"
+  },
+  {
+   "label": "Admin / Date",
+   "type": "text",
+   "at": "T2/R8/C3"
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "template": "公司名稱.docx",
+ "source": "template/collected/office/公司名稱.docx",
+ "description": "發票（Office 內建範本）。原為內容控制項，已轉為一般文字（保留預留文字）。發票方資訊（公司名稱、地址、電話等）屬範本固定內容，不列為欄位。已清除範例值：發票號碼「100」、付款期限「貨到付款」。",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.45
+  }
+ },
+ "fields": [
+  {
+   "label": "發票號碼",
+   "type": "text",
+   "at": "T1/R1/C2/P2"
+  },
+  {
+   "label": "日期",
+   "type": "date",
+   "at": "T1/R1/C2/P3"
+  },
+  {
+   "label": "收件者",
+   "type": "group",
+   "children": [
+    {
+     "label": "姓名",
+     "type": "text",
+     "at": "T1/R2/C1/P2"
+    },
+    {
+     "label": "公司名稱",
+     "type": "text",
+     "at": "T1/R2/C1/P3"
+    },
+    {
+     "label": "街道地址",
+     "type": "text",
+     "at": "T1/R2/C1/P4"
+    },
+    {
+     "label": "郵遞區號，縣/市",
+     "type": "text",
+     "at": "T1/R2/C1/P5"
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T1/R2/C1/P6"
+    }
+   ]
+  },
+  {
+   "label": "收貨人",
+   "type": "group",
+   "children": [
+    {
+     "label": "姓名",
+     "type": "text",
+     "at": "T1/R2/C2/P2"
+    },
+    {
+     "label": "公司名稱",
+     "type": "text",
+     "at": "T1/R2/C2/P3"
+    },
+    {
+     "label": "街道地址",
+     "type": "text",
+     "at": "T1/R2/C2/P4"
+    },
+    {
+     "label": "郵遞區號，縣/市",
+     "type": "text",
+     "at": "T1/R2/C2/P5"
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T1/R2/C2/P6"
+    }
+   ]
+  },
+  {
+   "label": "註解或特別指示",
+   "type": "text",
+   "at": "T2/R1/C1/P2"
+  },
+  {
+   "label": "銷售人員",
+   "type": "text",
+   "at": "T3/R2/C1"
+  },
+  {
+   "label": "訂單編號",
+   "type": "text",
+   "at": "T3/R2/C2"
+  },
+  {
+   "label": "申購人",
+   "type": "text",
+   "at": "T3/R2/C3"
+  },
+  {
+   "label": "運送方式",
+   "type": "text",
+   "at": "T3/R2/C4"
+  },
+  {
+   "label": "起運點交貨價",
+   "type": "text",
+   "at": "T3/R2/C5"
+  },
+  {
+   "label": "付款期限",
+   "type": "text",
+   "at": "T3/R2/C6"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": "T4/R2/C1",
+   "children": [
+    {
+     "label": "數量",
+     "type": "number"
+    },
+    {
+     "label": "描述",
+     "type": "text"
+    },
+    {
+     "label": "單價",
+     "type": "number"
+    },
+    {
+     "label": "合計",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "小計",
+   "type": "number",
+   "at": "T5/R1/C3"
+  },
+  {
+   "label": "營業稅",
+   "type": "number",
+   "at": "T5/R2/C3"
+  },
+  {
+   "label": "運費和手續費",
+   "type": "number",
+   "at": "T5/R3/C3"
+  },
+  {
+   "label": "合計應付帳款",
+   "type": "number",
+   "at": "T5/R4/C3"
+  }
+ ]
+}

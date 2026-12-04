@@ -1,0 +1,270 @@
+{
+  "form_type": "ECN",
+  "version": "demo-2026-11-11",
+  "note": "示範用 ECN 規則：模擬組員建規則後存下來的結構檔。7 條程式、2 條 AI、1 條 AI 事實抽取（ECN_GRADE_FACTS）；ECN_GRADE_CONSISTENT 是舊的一題問完版本，預設關閉。",
+  "rules": [
+    {
+      "id": "ECN_SUBJECT_MISSING",
+      "form_type": "ECN",
+      "fields": [
+        "subject"
+      ],
+      "text": "主旨要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還沒寫主旨",
+      "source": "RD30-0011"
+    },
+    {
+      "id": "ECN_GRADE_MISSING",
+      "form_type": "ECN",
+      "fields": [
+        "grade_software",
+        "grade_part",
+        "grade_mechanical",
+        "grade_pcb_case",
+        "grade_operation"
+      ],
+      "text": "五類等級至少標一類",
+      "executor": "program",
+      "check": {
+        "kind": "at_least_one",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還沒標變更等級，請在軟體、零件、機械、PCB‧CASE、作業中至少一類標 A–D",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "ECN_GRADE_VALUE",
+      "form_type": "ECN",
+      "fields": [
+        "grade_software",
+        "grade_part",
+        "grade_mechanical",
+        "grade_pcb_case",
+        "grade_operation"
+      ],
+      "text": "等級只能是 A–D",
+      "executor": "program",
+      "check": {
+        "kind": "in_list",
+        "params": {
+          "allowed": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        }
+      },
+      "severity": "must",
+      "message": "等級只能填 A、B、C、D",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "ECN_REASON_MISSING",
+      "form_type": "ECN",
+      "fields": [
+        "reason"
+      ],
+      "text": "變更原因要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還沒寫變更原因",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "ECN_LESSONS_MISSING",
+      "form_type": "ECN",
+      "fields": [
+        "lessons"
+      ],
+      "text": "(M) 事後諸葛要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還沒寫 (M) 事後諸葛的經驗",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "ECN_LESSONS_NONE",
+      "form_type": "ECN",
+      "fields": [
+        "lessons"
+      ],
+      "text": "(M) 不要只寫「無」",
+      "executor": "program",
+      "check": {
+        "kind": "not_placeholder",
+        "params": {}
+      },
+      "severity": "suggest",
+      "message": "(M) 事後諸葛只寫「無」，建議補上這次的經驗",
+      "source": "自訂（待業師確認）"
+    },
+    {
+      "id": "ECN_ITEMS_MISSING",
+      "form_type": "ECN",
+      "fields": [
+        "items"
+      ],
+      "text": "變更項目要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "suggest",
+      "message": "沒有列出變更項目（料號、品名）",
+      "source": "ECN 表單"
+    },
+    {
+      "id": "ECN_REASON_SPECIFIC",
+      "form_type": "ECN",
+      "fields": [
+        "reason"
+      ],
+      "text": "設變原因要具體，說得出為什麼要改",
+      "executor": "ai",
+      "question": "這段變更原因有沒有具體說明為什麼要改（例如發生什麼問題、誰反映、改了有什麼效果）？",
+      "good_examples": [
+        "原廠 PLC 型號停產，改用相容型號並更新程式",
+        "操作員反映門板開關太緊，改用彈力較小的鉸鏈"
+      ],
+      "bad_examples": [
+        "配合需要變更",
+        "依上級指示",
+        "其他原因"
+      ],
+      "severity": "suggest",
+      "message": "變更原因太籠統，請說明發生什麼問題、為什麼要改",
+      "source": "業師 10/27＋RD30-0011"
+    },
+    {
+      "id": "ECN_SUBJECT_PURPOSE",
+      "form_type": "ECN",
+      "fields": [
+        "subject"
+      ],
+      "text": "主旨要看得出改什麼、設變目的",
+      "executor": "ai",
+      "question": "這個主旨看不看得出要改什麼東西或設變的目的？",
+      "good_examples": [
+        "因應散熱不足，電控箱加裝風扇",
+        "主軸馬達改用同規格新型號，因原型號停產"
+      ],
+      "bad_examples": [
+        "更改",
+        "內容調整",
+        "配合變更"
+      ],
+      "severity": "suggest",
+      "message": "主旨看不出改什麼，請寫出改了哪個零件／功能與目的",
+      "source": "RD30-0011 §10"
+    },
+    {
+      "id": "ECN_GRADE_CONSISTENT",
+      "form_type": "ECN",
+      "fields": [
+        "grade_software",
+        "grade_part",
+        "grade_mechanical",
+        "grade_pcb_case",
+        "grade_operation",
+        "reason"
+      ],
+      "text": "所標的變更等級要和原因描述的範圍、急迫程度一致（第 0 層：一題問完。預設關閉，換大模型時可用 RULES_ON 打開比較）",
+      "executor": "ai",
+      "question": "所標的變更等級和變更原因描述的範圍、急迫程度一致嗎？等級定義：A＝成品、半成品、庫存都要改；B＝半成品與庫存改；C＝只改庫存未發料；D＝庫存用完再改。空白的等級欄代表該類不變更，不算錯。",
+      "good_examples": [
+        "原因寫庫存用完再換，標 D"
+      ],
+      "bad_examples": [
+        "原因寫已出貨機台要立即召回，卻標 D",
+        "原因寫庫存用完再換，卻標 A"
+      ],
+      "severity": "suggest",
+      "message": "變更等級和原因描述的範圍不一致，請確認等級",
+      "source": "業師 10/27 等級定義",
+      "enabled": false
+    },
+    {
+      "id": "ECN_GRADE_FACTS",
+      "form_type": "ECN",
+      "fields": [
+        "reason"
+      ],
+      "text": "所標的變更等級要和原因描述的處理範圍一致（第 2 層：AI 只抽事實，程式查表）",
+      "executor": "ai_facts",
+      "facts": [
+        {
+          "id": "finished",
+          "question": "原文有沒有明確寫到：已完成的成品或已出貨的機台也要改？"
+        },
+        {
+          "id": "semi",
+          "question": "原文有沒有明確寫到：半成品（生產中、在製的）要改？"
+        },
+        {
+          "id": "use_up",
+          "question": "原文有沒有明確寫到：現有庫存先用完再改（庫存照用、用完再換）？"
+        },
+        {
+          "id": "stock_now",
+          "question": "原文有沒有明確寫到：現有庫存（未發料）要立即修改或換成新規格？"
+        }
+      ],
+      "derive": [
+        {
+          "when": {
+            "finished": "yes"
+          },
+          "value": "A"
+        },
+        {
+          "when": {
+            "semi": "yes"
+          },
+          "value": "B"
+        },
+        {
+          "when": {
+            "use_up": "yes"
+          },
+          "value": "D"
+        },
+        {
+          "when": {
+            "stock_now": "yes"
+          },
+          "value": "C"
+        }
+      ],
+      "compare": {
+        "kind": "marked_equal",
+        "fields": [
+          "grade_software",
+          "grade_part",
+          "grade_mechanical",
+          "grade_pcb_case",
+          "grade_operation"
+        ]
+      },
+      "severity": "suggest",
+      "message": "變更等級和原因描述的範圍不一致，請確認等級",
+      "source": "業師 10/27 等級定義：A 成品半成品庫存都改、B 半成品與庫存、C 只改庫存未發料、D 庫存用完再改"
+    }
+  ]
+}

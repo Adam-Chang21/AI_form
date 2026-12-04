@@ -1,0 +1,430 @@
+{
+ "template": "101form-員工考核表02.docx",
+ "source": "template/collected/101form/人事薪酬/員工考核表02.docx",
+ "description": "員工考核表 02（101form）。上方左標籤右填寫格；中間為評分矩陣：項目（品德言行、工作績效、責任感、協調溝通，直排每字一段）×項次×考核內容，每列有初核評分、複核評分兩格；下方總分與評語。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "二維表格：列標籤是群組、欄標題是欄位；列標題有好幾格時，前面的格是上層群組（例如「品德言行」底下的各考核內容）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.34
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "姓名",
+   "type": "text",
+   "at": "T1/R3/C3",
+   "required": true
+  },
+  {
+   "label": "部門",
+   "type": "text",
+   "at": "T1/R3/C5",
+   "required": true
+  },
+  {
+   "label": "職稱",
+   "type": "text",
+   "at": "T1/R4/C3"
+  },
+  {
+   "label": "到職日",
+   "type": "date",
+   "at": "T1/R4/C5",
+   "required": true
+  },
+  {
+   "label": "評分員",
+   "type": "text",
+   "at": "T1/R5/C3",
+   "required": true
+  },
+  {
+   "label": "職稱",
+   "type": "text",
+   "at": "T1/R5/C5"
+  },
+  {
+   "label": "品德言行",
+   "type": "group",
+   "children": [
+    {
+     "label": "品性廉潔、言行誠信、守正不阿，足為楷模",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R7/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R7/C6"
+      }
+     ]
+    },
+    {
+     "label": "品行誠實、言行規律、平易進人",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R8/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R8/C6"
+      }
+     ]
+    },
+    {
+     "label": "言行尚屬正常、無越軌行為",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R9/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R9/C6"
+      }
+     ]
+    },
+    {
+     "label": "固執己見、不易與人相處",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R10/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R10/C6"
+      }
+     ]
+    },
+    {
+     "label": "私務多，經常利用上班時間處理或擅離工作崗位不假外出",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R11/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R11/C6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "工作績效",
+   "type": "group",
+   "children": [
+    {
+     "label": "工作效率高，具有卓越創意",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R12/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R12/C6"
+      }
+     ]
+    },
+    {
+     "label": "能勝任工作，效率較標準高",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R13/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R13/C6"
+      }
+     ]
+    },
+    {
+     "label": "工作不誤期，表現符合要求",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R14/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R14/C6"
+      }
+     ]
+    },
+    {
+     "label": "勉強適任工作，無甚表現",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R15/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R15/C6"
+      }
+     ]
+    },
+    {
+     "label": "工作效率低、時有差錯",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R16/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R16/C6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "責任感",
+   "type": "group",
+   "children": [
+    {
+     "label": "具有極責任心，能徹底達成任務，可以放心交付工作",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R17/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R17/C6"
+      }
+     ]
+    },
+    {
+     "label": "具有責任心，能順利完成任務，可以交付工作",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R18/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R18/C6"
+      }
+     ]
+    },
+    {
+     "label": "尚有責任心，能如期完成任務",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R19/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R19/C6"
+      }
+     ]
+    },
+    {
+     "label": "責任心不強，需有人督促，方能完成工作",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R20/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R20/C6"
+      }
+     ]
+    },
+    {
+     "label": "欠缺責任心，時時督促，亦不能如期完成工作",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R21/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R21/C6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "協調溝通",
+   "type": "group",
+   "children": [
+    {
+     "label": "善於上下溝通、平行協調，能自動自發與人合作",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R22/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R22/C6"
+      }
+     ]
+    },
+    {
+     "label": "樂意與人協調溝通，順利達成任務",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R23/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R23/C6"
+      }
+     ]
+    },
+    {
+     "label": "尚能與人合作，達成工作要求",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R24/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R24/C6"
+      }
+     ]
+    },
+    {
+     "label": "協調不善，致使工作發生困難",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R25/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R25/C6"
+      }
+     ]
+    },
+    {
+     "label": "無法與人協調，致使工作無法進行",
+     "type": "group",
+     "children": [
+      {
+       "label": "初核評分",
+       "type": "number",
+       "at": "T1/R26/C5"
+      },
+      {
+       "label": "複核評分",
+       "type": "number",
+       "at": "T1/R26/C6"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "總分",
+   "type": "group",
+   "children": [
+    {
+     "label": "初核評分",
+     "type": "number",
+     "at": "T1/R27/C5"
+    },
+    {
+     "label": "複核評分",
+     "type": "number",
+     "at": "T1/R27/C6"
+    }
+   ]
+  },
+  {
+   "label": "評語",
+   "type": "text",
+   "at": "T1/R28/C2"
+  }
+ ]
+}

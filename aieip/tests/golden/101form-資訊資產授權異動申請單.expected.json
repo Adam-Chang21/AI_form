@@ -1,0 +1,99 @@
+{
+ "template": "101form-資訊資產授權異動申請單.docx",
+ "source": "template/collected/101form/資訊管理/資訊資產授權異動申請單.docx",
+ "description": "資訊資產授權異動申請單。（101form）",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.92
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "填寫人",
+   "type": "text",
+   "at": "T1/R3/C3",
+   "required": true
+  },
+  {
+   "label": "填寫部門",
+   "type": "text",
+   "at": "T1/R3/C7",
+   "required": true
+  },
+  {
+   "label": "異動原因",
+   "type": "text",
+   "at": "T1/R4/C3",
+   "required": true
+  },
+  {
+   "label": "項次",
+   "type": "number",
+   "at": "T1/R6/C1"
+  },
+  {
+   "label": "資產名稱",
+   "type": "text",
+   "at": "T1/R6/C2",
+   "required": true
+  },
+  {
+   "label": "資產編號",
+   "type": "text",
+   "at": "T1/R6/C4",
+   "required": true
+  },
+  {
+   "label": "原授權起始日",
+   "type": "date",
+   "at": "T1/R6/C5",
+   "required": true
+  },
+  {
+   "label": "原授權迄止日",
+   "type": "date",
+   "at": "T1/R6/C6",
+   "required": true
+  },
+  {
+   "label": "新授權起始日",
+   "type": "date",
+   "at": "T1/R6/C7",
+   "required": true
+  },
+  {
+   "label": "新授權迄止日",
+   "type": "date",
+   "at": "T1/R6/C8",
+   "required": true
+  },
+  {
+   "label": "相關 文件",
+   "type": "text",
+   "at": "T1/R6/C9"
+  },
+  {
+   "label": "備註",
+   "type": "text",
+   "at": "T1/R7/C2"
+  }
+ ]
+}

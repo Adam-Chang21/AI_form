@@ -6,6 +6,10 @@ label_max_len = 12            # label 儲存格正規化後的最大長度
 enable_detail_table = true    # 是否啟用 T3 明細表規則
 detail_min_blank_rows = 2     # T3：表頭下方至少幾列空白才視為明細表
 checkbox_label_max_len = 30   # I3：單一核取方塊標籤的最大長度
+# 停用的規則：沒有任何一個來源（template/collected/ 的資料夾，驗證除外）中，對到欄位的範本 ≥ 2 份且 ≥ 20%
+#（docs/experiments/2026-11-26-rule-tuning/report.md）
+# T6 填寫格在上、標籤在下｜T8 勾選格與選項分格｜T9 分組列的勾選框｜T10 標籤右側的短標籤格
+disabled_rules = ["T6", "T8", "T9", "T10"]
 
 [pdf]
 angle_tolerance_deg = 1.0     # 水平／垂直判定的角度容許偏差
@@ -29,11 +33,23 @@ borderless_min_height = 0.25  # 大範圍無框線區域提醒：占頁高比例
 render_resolution = 100       # 預覽圖片解析度（DPI）
 
 [llm]
-enabled = false               # 【LLM-H1～H4】接上模型後改為 true
+# AI 判斷是必要流程，不可關閉；連不上模型時上傳會顯示錯誤。設計見 docs/llm_design.md
 provider = "ollama"
-model = "qwen2.5:7b"
-endpoint = "http://localhost:11434"
-max_retries = 2
+model = "qwen3.5:4b"          # 實驗中比 qwen2.5:7b-instruct 準（docs/llm_design.md 第 7.2 節）
+endpoint = "http://127.0.0.1:11434"  # 不用 localhost：Windows 會先試 IPv6，每次請求多等約 2 秒
+timeout_s = 60                # 單次呼叫
+total_timeout_s = 600         # 一份範本所有題目合計；超過就報錯。每題先寫理由約 2.5～4 秒；Word 範本第一次附圖另需約 20 秒
+num_ctx = 8192                # 和 2026-11-28 輸入方式實驗相同：提示詞含位置說明與附圖，2048 不夠
+num_predict = 1024            # 輸出長度上限（理由＋答案）
+image = true                  # 附上位置附近的放大圖（Word 範本需要本機 Word 匯出 PDF；Excel 範本沒有圖）
+
+[audit]
+# 審核階段（docs/audit.md）。沒寫的設定沿用 [llm]
+num_ctx = 4096                # 審核要送欄位全文（變更原因、明細表），2048 不夠
+demo_dir = "aieip/tests/audit_demo"  # 示範規則、合成表單、合成資料庫（相對專案根目錄）
 
 [store]
 db_path = "data/aieip.db"     # 相對路徑以專案根目錄為準
+
+[ui]
+debug = false                 # 除錯模式：欄位覆核頁顯示每個欄位的位置與偵測依據（哪一條規則）

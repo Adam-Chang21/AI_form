@@ -1,0 +1,265 @@
+{
+ "template": "smartsheet-Contract-Change-Order.docx",
+ "source": "template/collected/smartsheet/IC-Contract-Change-Order-Template-8874-Updated.docx",
+ "description": "Contract Change Order（Smartsheet 範本，Word）。T1～T4 為第一頁：左標籤右填寫格；T2 的 SUPPORT AND JUSTIFICATION DOCUMENTS 右側第一格是說明文字、填寫格在下一列；T3 分 CHANGE IN CONTRACT PRICE／TIMES 兩欄群組；T4 為核准簽名與日期。T5 為第二頁重複的專案資料，T6 為 18 列明細表＋TOTAL，T7 為簽名。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.97
+  }
+ },
+ "fields": [
+  {
+   "label": "PROJECT NAME",
+   "type": "text",
+   "at": "T1/R1/C2"
+  },
+  {
+   "label": "LOCATION OF WORK",
+   "type": "text",
+   "at": "T1/R2/C2"
+  },
+  {
+   "label": "CONTRACT NO.",
+   "type": "text",
+   "at": "T1/R3/C2"
+  },
+  {
+   "label": "CHANGE ORDER NO.",
+   "type": "text",
+   "at": "T1/R3/C4"
+  },
+  {
+   "label": "REQUESTING PARTY",
+   "type": "text",
+   "at": "T1/R4/C2"
+  },
+  {
+   "label": "DATE OF REQUEST",
+   "type": "date",
+   "at": "T1/R4/C4"
+  },
+  {
+   "label": "PROJECT MANAGER",
+   "type": "text",
+   "at": "T1/R5/C2"
+  },
+  {
+   "label": "CONTRACTOR",
+   "type": "text",
+   "at": "T1/R5/C4"
+  },
+  {
+   "label": "OWNER",
+   "type": "text",
+   "at": "T1/R6/C2"
+  },
+  {
+   "label": "ENGINEER",
+   "type": "text",
+   "at": "T1/R6/C4"
+  },
+  {
+   "label": "CONTRACTOR IS DIRECTED TO COMPLETE THE FOLLOWING CHANGES IN CONTRACT DOCUMENTS",
+   "type": "group",
+   "children": [
+    {
+     "label": "DESCRIPTION OF CHANGES NEEDED",
+     "type": "text",
+     "at": "T2/R2/C2"
+    },
+    {
+     "label": "REASON FOR CHANGE",
+     "type": "text",
+     "at": "T2/R3/C2"
+    },
+    {
+     "label": "SUPPORT AND JUSTIFICATION DOCUMENTS",
+     "type": "text",
+     "at": "T2/R5/C2"
+    },
+    {
+     "label": "SPECIFICATIONS",
+     "type": "text",
+     "at": "T2/R6/C2"
+    }
+   ]
+  },
+  {
+   "label": "CHANGE IN CONTRACT PRICE",
+   "type": "group",
+   "children": [
+    {
+     "label": "ORIGINAL PRICE",
+     "type": "number",
+     "at": "T3/R2/C2"
+    },
+    {
+     "label": "NET CHANGES OF PREVIOUS CHANGE ORDERS",
+     "type": "number",
+     "at": "T3/R3/C2"
+    },
+    {
+     "label": "NET INCREASE / DECREASE",
+     "type": "number",
+     "at": "T3/R4/C2"
+    },
+    {
+     "label": "TOTAL CONTRACT PRICE WITH APPROVED CHANGES",
+     "type": "number",
+     "at": "T3/R5/C2"
+    }
+   ]
+  },
+  {
+   "label": "CHANGE IN CONTRACT TIMES",
+   "type": "group",
+   "children": [
+    {
+     "label": "ORIGINAL TIMES",
+     "type": "number",
+     "at": "T3/R2/C4"
+    },
+    {
+     "label": "NET CHANGES OF PREVIOUS CHANGE ORDERS IN DAYS",
+     "type": "number",
+     "at": "T3/R3/C4"
+    },
+    {
+     "label": "NET INCREASE / DECREASE",
+     "type": "number",
+     "at": "T3/R4/C4"
+    },
+    {
+     "label": "TOTAL CONTRACT TIME WITH APPROVED CHANGES",
+     "type": "number",
+     "at": "T3/R5/C4"
+    }
+   ]
+  },
+  {
+   "label": "RECOMMENDED BY ENGINEER",
+   "type": "text",
+   "at": "T4/R1/C2"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T4/R2/C2"
+  },
+  {
+   "label": "APPROVED BY OWNER",
+   "type": "text",
+   "at": "T4/R1/C4"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T4/R2/C4"
+  },
+  {
+   "label": "ACCEPTED BY CONTRACTOR",
+   "type": "text",
+   "at": "T4/R3/C2"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T4/R4/C2"
+  },
+  {
+   "label": "REVIEWED BY FUNDER",
+   "type": "text",
+   "at": "T4/R3/C4"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T4/R4/C4"
+  },
+  {
+   "label": "PROJECT NAME",
+   "type": "text",
+   "at": "T5/R1/C2"
+  },
+  {
+   "label": "LOCATION OF WORK",
+   "type": "text",
+   "at": "T5/R2/C2"
+  },
+  {
+   "label": "CONTRACT NO.",
+   "type": "text",
+   "at": "T5/R3/C2"
+  },
+  {
+   "label": "CHANGE ORDER NO.",
+   "type": "text",
+   "at": "T5/R3/C4"
+  },
+  {
+   "label": "ITEMIZED BREAKDOWN OF WORK",
+   "type": "detail_table",
+   "at": "T6/R3/C1",
+   "children": [
+    {
+     "label": "ITEM NAME",
+     "type": "text"
+    },
+    {
+     "label": "DESCRIPTION",
+     "type": "text"
+    },
+    {
+     "label": "QUANTITIY",
+     "type": "number"
+    },
+    {
+     "label": "UNIT PRICE",
+     "type": "number"
+    },
+    {
+     "label": "AMOUNT",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "TOTAL",
+   "type": "number",
+   "at": "T6/R21/C5"
+  },
+  {
+   "label": "CONTRACTOR SIGNATURE",
+   "type": "text",
+   "at": "T7/R1/C2"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T7/R2/C2"
+  },
+  {
+   "label": "PROJECT MANAGER SIGNATURE",
+   "type": "text",
+   "at": "T7/R1/C4"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "T7/R2/C4"
+  }
+ ]
+}

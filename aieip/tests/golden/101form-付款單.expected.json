@@ -1,0 +1,206 @@
+{
+ "template": "101form-付款單.docx",
+ "source": "template/collected/101form/財務管理/付款單.docx",
+ "description": "付款單。（101form）",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.96
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "申請人",
+   "type": "text",
+   "at": "T1/R3/C3",
+   "required": true
+  },
+  {
+   "label": "申請部門",
+   "type": "text",
+   "at": "T1/R3/C7",
+   "required": true
+  },
+  {
+   "label": "付款對象",
+   "type": "text",
+   "at": "T1/R4/C3",
+   "required": true
+  },
+  {
+   "label": "廠商代號",
+   "type": "text",
+   "at": "T1/R5/C3"
+  },
+  {
+   "label": "專案代號",
+   "type": "text",
+   "at": "T1/R5/C7"
+  },
+  {
+   "label": "單據類型",
+   "type": "text",
+   "at": "T1/R6/C3"
+  },
+  {
+   "label": "付款類型",
+   "type": "text",
+   "at": "T1/R6/C7"
+  },
+  {
+   "label": "預計付款日",
+   "type": "date",
+   "at": "T1/R7/C3",
+   "required": true
+  },
+  {
+   "label": "付款金額",
+   "type": "number",
+   "at": "T1/R7/C7",
+   "required": true
+  },
+  {
+   "label": "會計科目",
+   "type": "text",
+   "at": "T1/R8/C3"
+  },
+  {
+   "label": "會計子目",
+   "type": "text",
+   "at": "T1/R8/C7"
+  },
+  {
+   "label": "應付貨款明細",
+   "type": "group",
+   "children": [
+    {
+     "label": "項次",
+     "type": "number",
+     "at": "T1/R11/C1"
+    },
+    {
+     "label": "進(退)貨日期/請款日期",
+     "type": "date",
+     "at": "T1/R11/C2",
+     "required": true
+    },
+    {
+     "label": "進(退)貨單號/請款單號",
+     "type": "text",
+     "at": "T1/R11/C4",
+     "required": true
+    },
+    {
+     "label": "進(退)貨金額/請款金額",
+     "type": "number",
+     "at": "T1/R11/C5",
+     "required": true
+    },
+    {
+     "label": "已(預)付款項",
+     "type": "number",
+     "at": "T1/R11/C6",
+     "required": true
+    },
+    {
+     "label": "可沖金額",
+     "type": "number",
+     "at": "T1/R11/C8",
+     "required": true
+    },
+    {
+     "label": "小計",
+     "type": "number",
+     "at": "T1/R12/C8",
+     "required": true
+    },
+    {
+     "label": "折讓金額",
+     "type": "number",
+     "at": "T1/R13/C8",
+     "required": true
+    },
+    {
+     "label": "實付金額",
+     "type": "number",
+     "at": "T1/R14/C8",
+     "required": true
+    }
+   ]
+  },
+  {
+   "label": "匯款(轉帳)明細",
+   "type": "group",
+   "children": [
+    {
+     "label": "付款日期",
+     "type": "date",
+     "at": "T1/R16/C3"
+    },
+    {
+     "label": "銀行代碼",
+     "type": "text",
+     "at": "T1/R16/C7"
+    },
+    {
+     "label": "銀行名稱",
+     "type": "text",
+     "at": "T1/R17/C3"
+    },
+    {
+     "label": "匯出帳號",
+     "type": "text",
+     "at": "T1/R17/C7"
+    }
+   ]
+  },
+  {
+   "label": "支票明細",
+   "type": "group",
+   "children": [
+    {
+     "label": "支票日期",
+     "type": "date",
+     "at": "T1/R19/C3"
+    },
+    {
+     "label": "支票號碼",
+     "type": "text",
+     "at": "T1/R19/C7"
+    },
+    {
+     "label": "銀行名稱",
+     "type": "text",
+     "at": "T1/R20/C3"
+    },
+    {
+     "label": "帳號",
+     "type": "text",
+     "at": "T1/R20/C7"
+    }
+   ]
+  },
+  {
+   "label": "備註",
+   "type": "text",
+   "at": "T1/R21/C3"
+  }
+ ]
+}

@@ -1,8 +1,9 @@
 """範本預覽（規格 7.1）。
 
-- Word、Excel：依 Document IR 以 HTML 重繪表格與段落，保留合併儲存格；儲存格角落顯示座標（T1-R2-C3）。
-- PDF：每一頁轉成圖片，以半透明框標示每個欄位的 bbox 與編號；可切換顯示重建出的表格格線。
-已偵測的填寫位置以底色標示並顯示欄位編號；型別不確定的欄位用另一種顏色。
+- Word、Excel：依文件樹以 HTML 重繪表格（含巢狀表格）與段落，保留合併儲存格；儲存格角落顯示路徑（T1/R2/C3）。
+- PDF：每一頁轉成圖片，以半透明框標示每個欄位的 bbox 與標籤；可切換顯示重建出的表格格線。
+已偵測的填寫位置以底色標示並顯示欄位標籤；型別不確定的欄位用另一種顏色。
+滑鼠移到欄位上時，欄位樹上對應的節點會加上紅框；點一下就選取該節點（HOVER_JS）。
 """
 from __future__ import annotations
 
@@ -15,9 +16,9 @@ from typing import Iterable
 from PIL import Image, ImageDraw, ImageFont
 
 from aieip.core.config import section
-from aieip.core.ir import BBox, Document, Paragraph, Table
+from aieip.core.ir import BBox, Cell, Document, Paragraph, Table, describe_path
 from aieip.core.models import Location
-from aieip.core.schema import Field, FormSchema
+from aieip.core.schema import Field, FormSchema, walk
 
 COLOR_OK = "#c8efc8"
 COLOR_UNCERTAIN = "#ffd59e"
@@ -27,31 +28,9 @@ RGBA_GRID = (30, 90, 220)
 RGBA_HIGHLIGHT = (220, 0, 0)
 
 
-# ================================================================ 位置文字
-
-def format_location(doc: Document, loc: Location) -> str:
-    prefix = f"第 {loc.page + 1} 頁 " if doc.source_format == "pdf" and loc.page is not None else ""
-    if loc.block is None or not (0 <= loc.block < len(doc.blocks)):
-        if loc.bbox is not None:
-            x0, top, x1, bottom = loc.bbox
-            return f"{prefix}區域 ({x0:.0f}, {top:.0f})–({x1:.0f}, {bottom:.0f})"
-        return "（未指定）"
-    block = doc.blocks[loc.block]
-    if isinstance(block, Table):
-        s = f"{prefix}T{doc.table_number(loc.block)}-R{(loc.row or 0) + 1}-C{(loc.col or 0) + 1}"
-        if block.sheet_name:
-            s = f"{block.sheet_name}!{s}"
-        return s
-    return f"{prefix}段落 {doc.paragraph_number(loc.block)}"
-
-
 def _field_marks(fields: Iterable[Field], uncertain: set[str]) -> list[tuple[Field, bool]]:
-    out = []
-    for f in fields:
-        out.append((f, f.id in uncertain))
-        for ch in f.children:
-            out.append((ch, ch.id in uncertain))
-    return out
+    """要標示的節點：有位置的欄位（群組不標示）。"""
+    return [(f, f.id in uncertain) for f, _ in walk(list(fields)) if not f.is_group and f.location is not None]
 
 
 # ================================================================ HTML（Word、Excel）
@@ -74,47 +53,73 @@ def _badge(fid: str) -> str:
     return f'<span style="{ST_BADGE}">{html.escape(fid)}</span>'
 
 
-def _render_spans(text: str, spans: list[tuple[int, int, str, bool]]) -> str:
+def _node_attr(fid: str | None, name: str) -> str:
+    """滑鼠移過去時，欄位樹要標示的節點（見 HOVER_JS）。"""
+    return "" if fid is None else f' data-node="{html.escape(fid)}" title="{html.escape(name)}"'
+
+
+Mark = tuple[str, str, bool]           # (欄位 id, 標示文字, 型別不確定)
+
+
+def _render_spans(text: str, spans: list[tuple[int, int, Mark]]) -> str:
     out, pos = [], 0
-    for s, e, fid, unc in sorted(spans):
+    for s, e, (fid, tag, unc) in sorted(spans, key=lambda x: x[:2]):
         if s < pos:
             continue
         out.append(html.escape(text[pos:s]))
         color = COLOR_UNCERTAIN if unc else COLOR_OK
-        out.append(f'<mark style="background:{color};padding:0 1px;">{html.escape(text[s:e]) or "&nbsp;"}</mark>{_badge(fid)}')
+        out.append(f'<mark style="background:{color};padding:0 1px;"{_node_attr(fid, tag)}>'
+                   f'{html.escape(text[s:e]) or "&nbsp;"}{_badge(tag)}</mark>')
         pos = e
     out.append(html.escape(text[pos:]))
     return "".join(out)
 
 
-def render_html(doc: Document, fields: list[Field], uncertain: set[str] = frozenset()) -> str:
-    cell_marks: dict[tuple, list[tuple[str, bool]]] = {}
-    span_marks: dict[tuple, list[tuple[int, int, str, bool]]] = {}
-    for f, unc in _field_marks(fields, uncertain):
-        loc = f.location
-        if loc.block is None:
-            continue
-        if loc.span is not None:
-            key = (loc.block, loc.row, loc.col, loc.paragraph)
-            span_marks.setdefault(key, []).append((loc.span[0], loc.span[1], f.id, unc))
-        else:
-            cell_marks.setdefault((loc.block, loc.row, loc.col), []).append((f.id, unc))
+def _wrap(body: str, whole: list[Mark]) -> str:
+    if not whole:
+        return body
+    color = COLOR_UNCERTAIN if any(u for _, _, u in whole) else COLOR_OK
+    return (f'<span style="background:{color}"{_node_attr(whole[0][0], whole[0][1])}>{body}'
+            + "".join(_badge(t) for _, t, _ in whole) + "</span>")
 
-    parts = [f'<div style="{ST_ROOT}">']
-    for bi, block in enumerate(doc.blocks):
-        if isinstance(block, Paragraph):
-            n = doc.paragraph_number(bi)
-            spans = span_marks.get((bi, None, None, None), [])
-            body = _render_spans(block.text, spans)
-            whole = cell_marks.get((bi, None, None), [])
-            if whole:
-                color = COLOR_UNCERTAIN if any(u for _, u in whole) else COLOR_OK
-                body = f'<span style="background:{color}">{body}</span>' + "".join(_badge(i) for i, _ in whole)
-            parts.append(f'<p style="{ST_P}"><span style="{ST_PTAG}">段落 {n}</span>{body}</p>')
+
+def render_html(doc: Document, fields: list[Field], uncertain: set[str] = frozenset()) -> str:
+    """fields：欄位樹（只傳啟用的節點）。每個欄位標示在它的位置（整格、格內一段、段落中的幾個字）。"""
+    whole: dict[str, list[Mark]] = {}                       # 儲存格或段落路徑 → 整格／整段的欄位
+    spans: dict[str, list[tuple[int, int, Mark]]] = {}      # 段落路徑 → 段落中幾個字的欄位
+    for f, unc in _field_marks(fields, uncertain):
+        node = f.location.node
+        if not node:
             continue
-        tno = doc.table_number(bi)
-        cap = f"表格 T{tno}" + (f"（工作表：{html.escape(block.sheet_name)}）" if block.sheet_name else "")
-        parts.append(f'<div style="{ST_CAP}">{cap}</div><table style="{ST_TABLE}">')
+        mark = (f.id, f.label or "（無標籤）", unc)
+        if f.location.span is not None:
+            spans.setdefault(node, []).append((f.location.span[0], f.location.span[1], mark))
+        else:
+            whole.setdefault(node, []).append(mark)
+
+    def cell_html(cell: Cell) -> tuple[str, str]:
+        """（td 的樣式與屬性, 內容）。"""
+        marks = whole.get(cell.path, [])
+        style, attr = ST_TD, ""
+        if marks:
+            color = COLOR_UNCERTAIN if any(u for _, _, u in marks) else COLOR_OK
+            style += f"background:{color};"
+            attr = _node_attr(marks[0][0], marks[0][1])
+        inner, pi = [], 0
+        n_paras = len(cell.paragraphs)                      # 尾端的空段落不顯示
+        for ch in cell.children:
+            if isinstance(ch, Paragraph):
+                if pi < n_paras:
+                    inner.append(_wrap(_render_spans(ch.text, spans.get(ch.path, [])), whole.get(ch.path, [])))
+                pi += 1
+            else:
+                inner.append(table_html(ch))
+        badges = "".join(_badge(t) for _, t, _ in marks)
+        return f'style="{style}"{attr}', (f'<span style="{ST_COORD}">{html.escape(cell.path)}</span>'
+                                          + "<br>".join(inner) + badges)
+
+    def table_html(block: Table) -> str:
+        parts = [f'<table style="{ST_TABLE}">']
         origins = {(c.row, c.col): c for c in block.cells}
         for r in range(block.n_rows):
             parts.append("<tr>")
@@ -124,21 +129,21 @@ def render_html(doc: Document, fields: list[Field], uncertain: set[str] = frozen
                     if block.cell_at(r, c) is None:
                         parts.append(f'<td style="{ST_TD}"></td>')      # 格線上沒有儲存格（PDF 不規則表格）
                     continue
-                marks = cell_marks.get((bi, cell.row, cell.col), [])
-                style = ST_TD
-                if marks:
-                    color = COLOR_UNCERTAIN if any(u for _, u in marks) else COLOR_OK
-                    style += f"background:{color};"
-                paras = []
-                for pi, ptext in enumerate(cell.paragraphs):
-                    paras.append(_render_spans(ptext, span_marks.get((bi, cell.row, cell.col, pi), [])))
-                content = "<br>".join(paras)
-                badges = "".join(_badge(i) for i, _ in marks)
-                coord = f"T{tno}-R{cell.row + 1}-C{cell.col + 1}"
-                parts.append(f'<td rowspan="{cell.rowspan}" colspan="{cell.colspan}" style="{style}">'
-                             f'<span style="{ST_COORD}">{coord}</span>{content}{badges}</td>')
+                attrs, content = cell_html(cell)
+                parts.append(f'<td rowspan="{cell.rowspan}" colspan="{cell.colspan}" {attrs}>{content}</td>')
             parts.append("</tr>")
         parts.append("</table>")
+        return "".join(parts)
+
+    parts = [f'<div style="{ST_ROOT}">']
+    for block in doc.blocks:
+        if isinstance(block, Paragraph):
+            body = _wrap(_render_spans(block.text, spans.get(block.path, [])), whole.get(block.path, []))
+            parts.append(f'<p style="{ST_P}"><span style="{ST_PTAG}">{html.escape(describe_path(block.path))}'
+                         f'</span>{body}</p>')
+            continue
+        cap = f"表格 {block.path}" + (f"（工作表：{html.escape(block.sheet_name)}）" if block.sheet_name else "")
+        parts.append(f'<div style="{ST_CAP}">{cap}</div>{table_html(block)}')
     parts.append("</div>")
     return "".join(parts)
 
@@ -156,7 +161,8 @@ def _base_pages(source: bytes, resolution: int) -> tuple[Image.Image, ...]:
 
 
 def _font(size: int):
-    for name in ("arial.ttf", "DejaVuSans.ttf"):
+    # 標示文字是欄位名稱（多半是中文）：中文字型優先，Arial 沒有中文字形
+    for name in ("msjh.ttc", "mingliu.ttc", "kaiu.ttf", "NotoSansCJK-Regular.ttc", "arial.ttf", "DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(name, size)
         except OSError:
@@ -168,14 +174,12 @@ def field_bbox(doc: Document, loc: Location) -> tuple[int | None, BBox | None]:
     """欄位在 PDF 頁面上的 (頁碼, bbox)；位置沒有 bbox 時改用儲存格範圍。"""
     if loc.bbox is not None:
         return loc.page, loc.bbox
-    if loc.block is not None and 0 <= loc.block < len(doc.blocks):
-        b = doc.blocks[loc.block]
-        if isinstance(b, Table) and loc.row is not None and loc.col is not None:
-            cell = b.cell_at(loc.row, loc.col)
-            if cell is not None and cell.bbox is not None:
-                return b.page, cell.bbox
-        if isinstance(b, Paragraph) and b.bbox is not None:
-            return b.page, b.bbox
+    w = doc.where(loc.node)
+    if w is not None:
+        if w.cell is not None and w.cell.bbox is not None:
+            return w.page, w.cell.bbox
+        if isinstance(w.node, Paragraph) and w.node.bbox is not None:
+            return w.page, w.node.bbox
     return loc.page, None
 
 
@@ -215,9 +219,10 @@ def render_pdf_pages(doc: Document, fields: list[Field], source: bytes, uncertai
         pos = rect(pno, bbox, rgb, 60)
         if pos:
             x, y = pos
-            tw = draws[pno].textlength(f.id, font=font)
+            tag = f.label or "（無標籤）"              # 流水號不顯示給使用者，標示用標籤
+            tw = draws[pno].textlength(tag, font=font)
             draws[pno].rectangle([x, y - font.size - 2, x + tw + 4, y], fill=(*rgb, 220))
-            draws[pno].text((x + 2, y - font.size - 2), f.id, fill=(255, 255, 255, 255), font=font)
+            draws[pno].text((x + 2, y - font.size - 2), tag, fill=(255, 255, 255, 255), font=font)
 
     if highlight is not None:
         rect(highlight[0], highlight[1], RGBA_HIGHLIGHT, 50, 3)
@@ -227,20 +232,101 @@ def render_pdf_pages(doc: Document, fields: list[Field], source: bytes, uncertai
 
 # ================================================================ 可捲動的預覽框
 
-def scroll_box(content: str | Image.Image, height: int, zoom: int = 100) -> str:
+# 滑鼠移到預覽中的欄位（帶 data-node 的元素）時：預覽上框起來，欄位樹上對應的節點（.st-key-{tree_prefix}{id}）
+# 加上紅框並捲到看得見的位置；點一下就按下該節點的按鈕（選取它）。
+HOVER_JS = """
+<script>
+(function () {
+  const box = document.getElementById("__BOX__");
+  if (!box) return;
+  const inner = box.querySelector(".pv-inner");
+  const fit = () => {
+    if (box.dataset.fit !== "1" || !inner) return;
+    inner.style.zoom = 1;
+    inner.style.zoom = Math.min(1, (box.clientWidth - 14) / inner.scrollWidth);
+  };
+  fit();
+  new ResizeObserver(fit).observe(box);
+
+  const node = (id) => document.querySelector(".st-key-__PREFIX__" + CSS.escape(id));
+  let cur = null, hl = null;
+  const clear = () => {
+    if (cur) { cur.style.outline = ""; cur = null; }
+    if (hl) { hl.style.outline = ""; hl = null; }
+  };
+  box.addEventListener("mouseover", (e) => {
+    const t = e.target.closest("[data-node]");
+    if (t === cur) return;
+    clear();
+    if (!t || !box.contains(t)) return;
+    cur = t;
+    t.style.outline = "2px solid #ff4b4b";
+    hl = node(t.dataset.node);
+    if (hl) {
+      hl.style.outline = "2px solid #ff4b4b";
+      hl.scrollIntoView({block: "nearest"});
+    }
+  });
+  box.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-node]");
+    if (!t || !box.contains(t)) return;
+    const el = node(t.dataset.node);
+    const b = el && el.querySelector("button");
+    if (b) b.click();
+  });
+  box.addEventListener("mouseleave", clear);
+  box.addEventListener("scroll", clear);
+})();
+</script>
+"""
+
+
+def pdf_hotspots(doc: Document, fields: list[Field], page: int) -> list[tuple[str, str, tuple[float, float, float, float]]]:
+    """PDF 第 page 頁上每個欄位的 (欄位 id, 標籤, 以頁面百分比表示的 左、上、寬、高)，供滑鼠對應。"""
+    if not (0 <= page < len(doc.page_sizes)):
+        return []
+    pw, ph = doc.page_sizes[page]
+    out = []
+    for f, _ in _field_marks(fields, set()):
+        pno, bbox = field_bbox(doc, f.location)
+        if pno != page or bbox is None:
+            continue
+        x0, top, x1, bottom = bbox
+        out.append((f.id, f.label or "（無標籤）",
+                    (x0 / pw * 100, top / ph * 100, max(x1 - x0, 2) / pw * 100, max(bottom - top, 2) / ph * 100)))
+    return out
+
+
+def scroll_box(content: str | Image.Image, height: int | str, zoom: int = 100, *, fit: bool = False,
+               hotspots: list | None = None, tree_prefix: str | None = None, box_id: str = "pv-box") -> str:
     """把預覽內容包在可上下左右捲動的框內，避免寬表格或放大的頁面被裁掉。
-    height 是最大高度：內容較短時框會縮到剛好包住內容，水平捲軸緊貼在內容下方（不會落在畫面外）。
-    content 為 HTML 字串或 PDF 頁面圖片；zoom 只用於圖片（100 = 符合框寬）。"""
+    height：框的高度，整數為 px，字串為 CSS（例如 "calc(100vh - 10rem)"，讓框和視窗一樣高、捲軸不落在畫面外）。
+    content 為 HTML 字串或 PDF 頁面圖片；zoom：圖片 100 = 符合框寬，HTML 為縮放比例；
+    fit=True 時 HTML 自動縮小到符合框寬（需要 JavaScript，見 HOVER_JS）。
+    hotspots（PDF，見 pdf_hotspots）、tree_prefix（欄位樹節點的元件 key 前綴）：滑鼠移到欄位時標示樹上的節點、點一下選取。
+    有 tree_prefix 時回傳的 HTML 含 <script>，要用 st.html(..., unsafe_allow_javascript=True)。"""
+    h = f"{height}px" if isinstance(height, int) else height
     if isinstance(content, Image.Image):
         buf = io.BytesIO()
         content.save(buf, format="PNG", optimize=True)
         data = base64.b64encode(buf.getvalue()).decode("ascii")
-        inner = (f'<img src="data:image/png;base64,{data}" alt="範本預覽" '
-                 f'style="width:{zoom}%;max-width:none;height:auto;display:block;">')
+        spots = "".join(
+            f'<div{_node_attr(fid, name)} style="position:absolute;left:{x:.3f}%;cursor:pointer;'
+            f'top:{y:.3f}%;width:{w:.3f}%;height:{hh:.3f}%;"></div>'
+            for fid, name, (x, y, w, hh) in (hotspots or []))
+        inner = (f'<div style="position:relative;width:{zoom}%;">'
+                 f'<img src="data:image/png;base64,{data}" alt="範本預覽" '
+                 f'style="width:100%;max-width:none;height:auto;display:block;">{spots}</div>')
+        fit = False
     else:
-        inner = content
-    return (f'<div style="max-height:{height}px;overflow:auto;border:1px solid #ddd;border-radius:6px;'
-            f'padding:6px;background:#fff;">{inner}</div>')
+        style = "" if fit else f"zoom:{zoom / 100:g};"
+        inner = f'<div class="pv-inner" style="width:max-content;{style}">{content}</div>'
+    out = (f'<div id="{box_id}" data-fit="{1 if fit else 0}" style="height:{h};overflow:auto;'
+           f'border:1px solid #ddd;border-radius:6px;padding:6px;background:#fff;box-sizing:border-box;">'
+           f'{inner}</div>')
+    if tree_prefix:
+        out += HOVER_JS.replace("__BOX__", box_id).replace("__PREFIX__", tree_prefix)
+    return out
 
 
 # ================================================================ 統一入口

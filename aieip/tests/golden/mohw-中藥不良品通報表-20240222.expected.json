@@ -1,0 +1,744 @@
+{
+ "template": "mohw-中藥不良品通報表-20240222.docx",
+ "source": "template/collected/mohw/中藥不良品通報表-20240222.docx",
+ "description": "中藥不良品通報表（衛福部，醫療人員及民眾版）。主表 7 列，大格內每段為「標籤︰＿＿」與 □／○ 選項；不良藥品資料格內有巢狀表格（許可證字號、劑型 ○ 選項表、包裝形式、藥商與日期），缺陷描述格內有 5 個巢狀 □ 選項表（外觀、雜質、標示、包裝、其他檢驗不合格）。「紅色字體為必填」無法從文字判斷。表格後的通報原則與地址不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤去除項目編號（1.、A.）",
+  "選項附帶的填寫區是選擇題底下的子節點：沒有自己的標籤時標籤為選項本身，有自己的標籤時用自己的標籤",
+  "選項跨多段時，at 列出各段",
+  "同一大題下以巢狀表格列出的 □ 選項，at 為巢狀表格的第一格"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.56,
+   "recall": 0.82
+  }
+ },
+ "fields": [
+  {
+   "label": "接獲通報日期",
+   "type": "date",
+   "at": "P1"
+  },
+  {
+   "label": "個案編號（由通報中心填寫）",
+   "type": "text",
+   "at": "P1"
+  },
+  {
+   "label": "通報者資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "姓名",
+     "type": "text",
+     "at": "T1/R1/C2/P2"
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T1/R1/C2/P2"
+    },
+    {
+     "label": "服務機構",
+     "type": "text",
+     "at": "T1/R1/C2/P2"
+    },
+    {
+     "label": "電子郵件信箱",
+     "type": "text",
+     "at": "T1/R1/C2/P3"
+    },
+    {
+     "label": "地址",
+     "type": "text",
+     "at": "T1/R1/C2/P3"
+    },
+    {
+     "label": "通報者類別",
+     "type": "choice",
+     "at": "T1/R1/C2/P4",
+     "options": [
+      "醫療人員",
+      "廠商",
+      "民眾"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "醫療人員",
+       "type": "choice",
+       "at": "T1/R1/C2/P4",
+       "options": [
+        "醫師",
+        "藥師",
+        "護理人員",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R1/C2/P4"
+        }
+       ]
+      },
+      {
+       "label": "公司名稱",
+       "type": "text",
+       "at": "T1/R1/C2/P5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "案件發現日期",
+   "type": "date",
+   "at": "T1/R2/C1"
+  },
+  {
+   "label": "通報者獲知日期",
+   "type": "date",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "通報來源",
+   "type": "choice",
+   "at": "T1/R2/C2/P2",
+   "options": [
+    "醫療相關機構",
+    "廠商",
+    "民眾",
+    "其他"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "醫療相關機構",
+     "type": "choice",
+     "at": "T1/R2/C2/P2",
+     "options": [
+      "醫院",
+      "診所",
+      "藥局",
+      "其他"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "其他",
+       "type": "text",
+       "at": "T1/R2/C2/P2"
+      }
+     ]
+    },
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R2/C2/P3"
+    }
+   ]
+  },
+  {
+   "label": "不良品相關資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "不良藥品資料",
+     "type": "group",
+     "children": [
+      {
+       "label": "藥品/商品名",
+       "type": "choice",
+       "at": "T1/R5/C1/P2",
+       "options": [
+        "藥品名",
+        "商品名"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "中文",
+         "type": "text",
+         "at": "T1/R5/C1/P3"
+        },
+        {
+         "label": "英文",
+         "type": "text",
+         "at": "T1/R5/C1/P3"
+        }
+       ]
+      },
+      {
+       "label": "許可證字號",
+       "type": "text",
+       "at": "T1/R5/C1/T1/R1/C1/P1"
+      },
+      {
+       "label": "劑型",
+       "type": "choice",
+       "at": "T1/R5/C1/T1/R1/C1/T1/R2/C1",
+       "options": [
+        "錠劑",
+        "散劑",
+        "外用粉劑",
+        "軟膏劑",
+        "膜衣錠劑",
+        "內服液劑",
+        "外用液劑",
+        "硬膏劑",
+        "碎片劑",
+        "顆粒劑",
+        "丸劑",
+        "膠囊劑",
+        "藥膠布劑",
+        "膠劑",
+        "膏滋劑",
+        "油膏劑",
+        "飲片",
+        "其他",
+        "濃縮顆粒劑",
+        "濃縮膜衣錠劑",
+        "濃縮錠劑",
+        "濃縮液劑",
+        "濃縮丸劑",
+        "濃縮膠囊劑",
+        "濃縮散劑",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R5/C1/T1/R1/C1/T1/R6/C2"
+        },
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R5/C1/T1/R1/C1/T1/R10/C2"
+        }
+       ]
+      },
+      {
+       "label": "包裝形式",
+       "type": "choice",
+       "at": "T1/R5/C1/T1/R1/C1/P3",
+       "options": [
+        "片裝",
+        "瓶裝",
+        "盒裝",
+        "袋裝",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R5/C1/T1/R1/C1/P3"
+        }
+       ]
+      },
+      {
+       "label": "藥商",
+       "type": "text",
+       "at": "T1/R5/C1/T1/R2/C1/P1"
+      },
+      {
+       "label": "製造商",
+       "type": "text",
+       "at": "T1/R5/C1/T1/R2/C1/P1"
+      },
+      {
+       "label": "製造批號",
+       "type": "text",
+       "at": "T1/R5/C1/T1/R2/C1/P2"
+      },
+      {
+       "label": "製造日期",
+       "type": "date",
+       "at": "T1/R5/C1/T1/R2/C1/P3"
+      },
+      {
+       "label": "保存期限",
+       "type": "date",
+       "at": "T1/R5/C1/T1/R2/C1/P3"
+      },
+      {
+       "label": "購買/接受/調劑日期",
+       "type": "choice",
+       "at": "T1/R5/C1/T1/R2/C1/P4",
+       "options": [
+        "購買",
+        "接受",
+        "調劑"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "購買/接受/調劑日期",
+         "type": "date",
+         "at": "T1/R5/C1/T1/R2/C1/P4"
+        }
+       ]
+      },
+      {
+       "label": "儲存環境",
+       "type": "choice",
+       "at": [
+        "T1/R5/C1/P4",
+        "T1/R5/C1/P5",
+        "T1/R5/C1/P6"
+       ],
+       "options": [
+        "常溫",
+        "冷藏",
+        "冷凍",
+        "遮光",
+        "避光",
+        "密閉",
+        "密封",
+        "陰涼處",
+        "其他",
+        "不知道"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R5/C1/P6"
+        }
+       ]
+      },
+      {
+       "label": "是否可提供藥品",
+       "type": "choice",
+       "at": "T1/R5/C1/P7",
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "取得來源",
+       "type": "choice",
+       "at": [
+        "T1/R5/C1/P8",
+        "T1/R5/C1/P9",
+        "T1/R5/C1/P10",
+        "T1/R5/C1/P11",
+        "T1/R5/C1/P12"
+       ],
+       "options": [
+        "藥廠",
+        "中醫院所",
+        "藥局",
+        "中藥房",
+        "網路",
+        "藥商",
+        "傳統市場",
+        "廟宇",
+        "青草店",
+        "廣告(電臺、電視、報紙、雜誌等) 郵購",
+        "國外購買藥品(國家/場所)",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "國外購買藥品(國家/場所)",
+         "type": "text",
+         "at": "T1/R5/C1/P11"
+        },
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R5/C1/P12"
+        }
+       ]
+      },
+      {
+       "label": "本次通報事件是否為單一個案？",
+       "type": "choice",
+       "at": [
+        "T1/R5/C1/P14",
+        "T1/R5/C1/P15",
+        "T1/R5/C1/P16"
+       ],
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "同批號，共",
+         "type": "number",
+         "at": "T1/R5/C1/P15"
+        },
+        {
+         "label": "不同批號，共",
+         "type": "number",
+         "at": "T1/R5/C1/P15"
+        }
+       ]
+      },
+      {
+       "label": "是否一經拆封即發現缺陷",
+       "type": "choice",
+       "at": "T1/R5/C1/P17",
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "是否為病人使用後發現，向醫療人員反應",
+       "type": "choice",
+       "at": "T1/R5/C1/P18",
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      }
+     ]
+    },
+    {
+     "label": "不良品後續處理情形",
+     "type": "group",
+     "children": [
+      {
+       "label": "已連絡廠商",
+       "type": "choice",
+       "at": "T1/R5/C3/P2",
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "不良品後續處理",
+       "type": "choice",
+       "at": [
+        "T1/R5/C3/P4",
+        "T1/R5/C3/P5",
+        "T1/R5/C3/P6",
+        "T1/R5/C3/P7"
+       ],
+       "options": [
+        "不良品已交付廠商",
+        "不良品將交付廠商",
+        "預計不交付廠商，但提供中醫藥司或通報中心調查",
+        "單一換貨",
+        "整批換貨",
+        "更換廠商",
+        "不良品已丟棄",
+        "未處理"
+       ],
+       "multiple": true
+      },
+      {
+       "label": "處理後是否再度發生",
+       "type": "choice",
+       "at": "T1/R5/C3/P8",
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "同意提供聯絡資訊供廠商或通報中心後續調查評估",
+       "type": "choice",
+       "at": [
+        "T1/R5/C3/P10",
+        "T1/R5/C3/P13"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "機構/通報者名稱",
+         "type": "text",
+         "at": "T1/R5/C3/P10"
+        },
+        {
+         "label": "電話",
+         "type": "text",
+         "at": "T1/R5/C3/P11"
+        },
+        {
+         "label": "Email",
+         "type": "text",
+         "at": "T1/R5/C3/P11"
+        },
+        {
+         "label": "住址",
+         "type": "text",
+         "at": "T1/R5/C3/P12"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "label": "不良品缺陷之描述(可單選或複選)",
+     "type": "group",
+     "children": [
+      {
+       "label": "外觀異常 (非包材)",
+       "type": "choice",
+       "at": "T1/R6/C3/T1/R1/C1",
+       "options": [
+        "顏色異常",
+        "沉澱或混濁",
+        "結晶析出",
+        "大小異常",
+        "油水分離",
+        "碎裂/破損/缺損",
+        "受潮/潮溼",
+        "結塊",
+        "膠囊藥粉外漏",
+        "發霉",
+        "蟲蛀",
+        "走油",
+        "氣味散失",
+        "炮製方式不確實或錯誤",
+        "其他"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R6/C3/T1/R6/C1"
+        }
+       ]
+      },
+      {
+       "label": "雜質/異物",
+       "type": "choice",
+       "at": "T1/R6/C3/T2/R1/C1",
+       "options": [
+        "異物混入藥品內",
+        "異物接觸藥品表面(未混入藥品內)",
+        "非藥用部位過多"
+       ],
+       "multiple": true
+      },
+      {
+       "label": "藥品標示",
+       "type": "choice",
+       "at": "T1/R6/C3/T3/R1/C1",
+       "options": [
+        "成分、品名或含量標示錯誤",
+        "未標示效期",
+        "未標示批號",
+        "塗改效期",
+        "其他"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R6/C3/T3/R3/C2"
+        }
+       ]
+      },
+      {
+       "label": "產品包裝",
+       "type": "choice",
+       "at": "T1/R6/C3/T4/R1/C1",
+       "options": [
+        "空包",
+        "產品包裝(異常)",
+        "未密封",
+        "外漏/外溢",
+        "容量/數量錯誤",
+        "密封不全",
+        "無法開啟",
+        "容器破裂",
+        "其他"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R6/C3/T4/R3/C3"
+        }
+       ]
+      },
+      {
+       "label": "摻入其他藥品(包含中藥/西藥)",
+       "type": "choice",
+       "at": [
+        "T1/R6/C3/P7",
+        "T1/R6/C3/P8"
+       ],
+       "options": [
+        "有",
+        "無",
+        "不知道"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "摻入品項",
+         "type": "choice",
+         "at": "T1/R6/C3/P7",
+         "options": [
+          "中藥",
+          "西藥"
+         ],
+         "multiple": false
+        },
+        {
+         "label": "藥名",
+         "type": "text",
+         "at": "T1/R6/C3/P7"
+        }
+       ]
+      },
+      {
+       "label": "其他",
+       "type": "choice",
+       "at": "T1/R6/C3/T5/R1/C1",
+       "options": [
+        "農藥殘留超出限量基準",
+        "總重金屬超標",
+        "個別重金屬超標(鉛、鎘、汞、砷、銅、其他：＿＿)",
+        "黃麴毒素超標",
+        "微生物總生菌數超標",
+        "大腸桿菌檢出",
+        "沙門氏菌檢出",
+        "總灰分過高",
+        "水抽提物不足",
+        "稀乙醇提取物不足",
+        "指標成分不合規定",
+        "二氧化硫超標",
+        "馬兜鈴酸檢出",
+        "其他(請描述)"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "個別重金屬超標(鉛、鎘、汞、砷、銅、其他：＿＿)",
+         "type": "text",
+         "at": "T1/R6/C3/T5/R3/C1"
+        },
+        {
+         "label": "其他(請描述)",
+         "type": "text",
+         "at": "T1/R6/C3/T5/R9/C1"
+        }
+       ]
+      },
+      {
+       "label": "未達預期效果(請描述)",
+       "type": "text",
+       "at": "T1/R6/C3/P10"
+      },
+      {
+       "label": "補充說明",
+       "type": "text",
+       "at": "T1/R6/C3/P13"
+      }
+     ]
+    },
+    {
+     "label": "是否已對人體健康產生危害？",
+     "type": "choice",
+     "at": [
+      "T1/R7/C1/P2",
+      "T1/R7/C1/P3"
+     ],
+     "options": [
+      "是(請同時進行中草藥品不良反應通報)",
+      "否",
+      "不知道"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "危害程度",
+     "type": "choice",
+     "at": [
+      "T1/R7/C1/P5",
+      "T1/R7/C1/P6",
+      "T1/R7/C1/P7",
+      "T1/R7/C1/P8",
+      "T1/R7/C1/P9",
+      "T1/R7/C1/P10"
+     ],
+     "options": [
+      "死亡",
+      "藥品確有損害使用者性命、身體或健康之事實",
+      "懷疑會造成傷害",
+      "不知道",
+      "其他",
+      "無"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "死亡",
+       "type": "group",
+       "children": [
+        {
+         "label": "日期",
+         "type": "date",
+         "at": "T1/R7/C1/P5"
+        },
+        {
+         "label": "診斷",
+         "type": "text",
+         "at": "T1/R7/C1/P5"
+        }
+       ]
+      },
+      {
+       "label": "其他",
+       "type": "text",
+       "at": "T1/R7/C1/P9"
+      }
+     ]
+    },
+    {
+     "label": "若有相關檢查數據(請填寫)",
+     "type": "text",
+     "at": "T1/R7/C1/P11"
+    },
+    {
+     "label": "其他任何與藥品相關之資料(請填寫)",
+     "type": "text",
+     "at": "T1/R7/C1/P14"
+    }
+   ]
+  }
+ ]
+}

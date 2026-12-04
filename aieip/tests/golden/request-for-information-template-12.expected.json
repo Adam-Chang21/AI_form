@@ -1,0 +1,130 @@
+{
+ "template": "request-for-information-template-12.docx",
+ "source": "template/collected/templatelab/request-for-information-template-12.docx",
+ "description": "Data Analysis/Information Request Form。全部為段落；底線為填寫區，⁭（U+206D）為勾選框；兩個大方框為繪圖方塊；簽名為虛線，標籤在虛線下一段。第 2 頁為填寫說明。（已移除 2 個填寫區在文字方塊或繪圖物件中的欄位。）",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格（標籤後留白）時為標籤格",
+  "同名欄位以上層標題區分：上層標題是群組，例如「電子製程」底下的「生管」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 1.0
+  }
+ },
+ "fields": [
+  {
+   "label": "Date Request Submitted",
+   "type": "date",
+   "at": "P9"
+  },
+  {
+   "label": "Name and Title of Person Making Request",
+   "type": "text",
+   "at": "P10"
+  },
+  {
+   "label": "Check one",
+   "type": "choice",
+   "at": "P10",
+   "options": [
+    "Faculty",
+    "Staff",
+    "Off-Campus"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Department/Office",
+   "type": "text",
+   "at": "P11"
+  },
+  {
+   "label": "Email",
+   "type": "text",
+   "at": "P14"
+  },
+  {
+   "label": "Phone",
+   "type": "text",
+   "at": "P15"
+  },
+  {
+   "label": "Fax",
+   "type": "text",
+   "at": "P16"
+  },
+  {
+   "label": "SLU Box",
+   "type": "text",
+   "at": "P17"
+  },
+  {
+   "label": "Person Making Request",
+   "type": "text",
+   "at": "P28"
+  },
+  {
+   "label": "Immediate Supervisor",
+   "type": "text",
+   "at": "P28"
+  },
+  {
+   "label": "Additional Signature",
+   "type": "text",
+   "at": "P32"
+  },
+  {
+   "label": "Additional Signature",
+   "type": "text",
+   "at": "P32"
+  },
+  {
+   "label": "Name of Project/Report",
+   "type": "text",
+   "at": "P37"
+  },
+  {
+   "label": "Date Request Received",
+   "type": "date",
+   "at": "P37"
+  },
+  {
+   "label": "Type of Request",
+   "type": "choice",
+   "at": "P38",
+   "options": [
+    "Internal",
+    "State",
+    "Federal",
+    "Other External",
+    "Institutional Effectiveness"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Staff Members Assigned",
+   "type": "text",
+   "at": "P41"
+  },
+  {
+   "label": "Date Completed",
+   "type": "date",
+   "at": "P41"
+  },
+  {
+   "label": "Negotiated Deadline Date",
+   "type": "date",
+   "at": "P42"
+  },
+  {
+   "label": "Number of Staff Hours",
+   "type": "number",
+   "at": "P42"
+  }
+ ]
+}

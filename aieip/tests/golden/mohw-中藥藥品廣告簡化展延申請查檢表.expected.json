@@ -1,0 +1,455 @@
+{
+ "template": "mohw-中藥藥品廣告簡化展延申請查檢表.docx",
+ "source": "template/collected/mohw/表五、中藥藥品廣告簡化展延申請查檢表_0000651008.docx",
+ "description": "中藥藥品廣告簡化展延申請查檢表（衛福部）。單一表格：第一列為類別 □ 選項與欄標題（自行審核、備註）；其後為分段（壹～肆，貳～肆為整列的段落標題）的檢查項目，每列有自行審核 □ 與備註空白格。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "二維表格：列標籤是群組、欄標題是欄位；列標題有好幾格時，前面的格是上層群組",
+  "標籤去除項目編號（壹、1）",
+  "檢查項目整句即為列標籤（照原文，不刪減）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.52
+  }
+ },
+ "fields": [
+  {
+   "label": "類別",
+   "type": "choice",
+   "at": "T1/R1/C2",
+   "options": [
+    "處方藥",
+    "成藥"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "確認完全符合以下藥物廣告展延簡化申請資格",
+   "type": "group",
+   "children": [
+    {
+     "label": "自行審核",
+     "type": "checkbox",
+     "at": "T1/R2/C3"
+    },
+    {
+     "label": "備註",
+     "type": "text",
+     "at": "T1/R2/C4"
+    }
+   ]
+  },
+  {
+   "label": "填寫藥品廣告展延申請切結書2份（正確填妥第1頁各欄位資料）",
+   "type": "group",
+   "children": [
+    {
+     "label": "確認申請商所在地非為臺北市、新北市、桃園市、臺中市、臺南市、高雄市(註：此項目僅引於衛生福利部中醫藥司查檢表)",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R4/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R4/C4"
+      }
+     ]
+    },
+    {
+     "label": "展延案申請須於廣告有效期限到期日前3個月內提出，無逾期。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R5/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R5/C4"
+      }
+     ]
+    },
+    {
+     "label": "申請案件聯絡人及電話：填寫此申請案之承辦人員。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R6/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R6/C4"
+      }
+     ]
+    },
+    {
+     "label": "「申請廠商名稱」及「負責人姓名」：依照藥品許可證之申請商名稱填寫，及藥商負責人姓名，應與欲申請展延之廣告原申請廠商相同。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R7/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R7/C4"
+      }
+     ]
+    },
+    {
+     "label": "「公司統一編號」：填寫本案申請廠商之公司統一編號。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R8/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R8/C4"
+      }
+     ]
+    },
+    {
+     "label": "「申請廠商地址」：填寫本案申請廠商之藥商登記地址。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R9/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R9/C4"
+      }
+     ]
+    },
+    {
+     "label": "「通訊地址」：填寫本案申請案核准資料欲寄送地址。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R10/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R10/C4"
+      }
+     ]
+    },
+    {
+     "label": "「藥商執照」：填寫本案申請廠商之藥商執照字號。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R11/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R11/C4"
+      }
+     ]
+    },
+    {
+     "label": "「藥品名稱」：填寫廣告內容刊登之藥品所有名稱。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R12/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R12/C4"
+      }
+     ]
+    },
+    {
+     "label": "「許可證所載用途」：填寫藥品許可證所載之適應症及效能。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R13/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R13/C4"
+      }
+     ]
+    },
+    {
+     "label": "「許可證字號」：填寫廣告內容刊登之藥品許可證字號。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R14/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R14/C4"
+      }
+     ]
+    },
+    {
+     "label": "「許可證有效期間」：填寫廣告內容刊登之藥品許可證有效期間。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R15/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R15/C4"
+      }
+     ]
+    },
+    {
+     "label": "勾選「原申請廣告類別」欄位：如勾選電視、電影、電台廣告，應註明刊播秒數。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R16/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R16/C4"
+      }
+     ]
+    },
+    {
+     "label": "填寫「原廣告許可字號、原廣告有效期間」。「廣告核准字號」、「核定廣告有效期間」及「核准廣告類別」等欄位免填。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R17/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R17/C4"
+      }
+     ]
+    },
+    {
+     "label": "已確認上開內容與原藥品廣告申請核定表內容相符。(許可證有效期間除外，依實際內容填寫)",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R18/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R18/C4"
+      }
+     ]
+    },
+    {
+     "label": "仔細閱讀切結書內容，填寫申請日期、具切結廠商名稱與負責人資料後加蓋「廠商」及「負責人」印章。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R19/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R19/C4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "應檢附資料（所有文件皆統一為 A4 格式）",
+   "type": "group",
+   "children": [
+    {
+     "label": "藥品廣告展延申請暨切結書1式2份(皆須加蓋公司大小正本章，影印者恕不受理)",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R21/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R21/C4"
+      }
+     ]
+    },
+    {
+     "label": "已確認內容並填寫完整之藥品廣告展延申請查檢表1份",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R22/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R22/C4"
+      }
+     ]
+    },
+    {
+     "label": "申請費用(郵寄者請以郵政匯票或即期支票交寄，抬頭請寫「衛生福利部」)",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R23/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R23/C4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "廣告展延內容確認",
+   "type": "group",
+   "children": [
+    {
+     "label": "申請展延之藥品廣告內容(包括所有文字與圖畫)及版面與原核定內容完全相符。(如有任何異動者，請以新案辦理)",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R25/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R25/C4"
+      }
+     ]
+    },
+    {
+     "label": "請自行確認該證有效期限是否大於廣告申請展延1年之有效期限，如逾期未展期或展期未通過，則廣告核准資料將一併失效。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R26/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R26/C4"
+      }
+     ]
+    },
+    {
+     "label": "案內廣告所提及需檢附佐證之資料(如：專利、商標、認證等)，請自行確認該證明文件是否仍有效(如逾期者即不視為有效之證明文件)。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R27/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R27/C4"
+      }
+     ]
+    },
+    {
+     "label": "原核定廣告如有自負責任之內容，請再次確認其真實性，以免誤導消費者。",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R28/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R28/C4"
+      }
+     ]
+    },
+    {
+     "label": "如欲提及相關衛教資訊，為避免誤導消費者，應與藥品廣告篇幅作明顯區隔。（依據前行政院衛生署「衛署藥字第0950333455號」函辦理）",
+     "type": "group",
+     "children": [
+      {
+       "label": "自行審核",
+       "type": "checkbox",
+       "at": "T1/R29/C3"
+      },
+      {
+       "label": "備註",
+       "type": "text",
+       "at": "T1/R29/C4"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

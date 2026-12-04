@@ -1,0 +1,97 @@
+{
+  "form_type": "ECN",
+  "version": "demo-2026-11-11",
+  "note": "示範用欄位定義檔：模擬組員擷取空白表單後存下來的結果。正式版由組員的欄位偵測產生。",
+  "fields": [
+    {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text"
+    },
+    {
+      "id": "models",
+      "label": "機種",
+      "type": "text"
+    },
+    {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text"
+    },
+    {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text"
+    },
+    {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "columns": [
+        "動作",
+        "料號",
+        "品名"
+      ]
+    },
+    {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text"
+    }
+  ]
+}

@@ -1,12 +1,11 @@
-"""【LLM-H1～H4】預留介面（規格第 9 節）。
+"""【LLM-H2～H4】呼叫點（規格第 9 節）。完整設計見 docs/llm_design.md。
 
-本版四個函式都存在，但直接回傳「不做任何修改」的結果，讓主流程不需要因為接上 LLM 而改動。
-由 config.toml 的 `llm.enabled` 控制；接上模型後改為 true 並實作 `_call_llm()`。
-
-接上時的注意事項：
-- 7B 模型能力有限，每次呼叫只處理小而明確的任務。
-- 輸出以 JSON Schema 限制格式，並用 Pydantic 驗證；驗證失敗時重試或保留本版的替代結果。
-- 所有 LLM 的建議都只是「草稿」，一律經由覆核介面讓使用者確認。
+AI 階段是流程必要的一部分，不可關閉。連不上模型、逾時時拋出 LLMUnavailableError（由介面顯示錯誤）；
+單題回應格式錯誤時，該題保留規則結果。
+- 已實作（core/llm/review.py）：勾選矩陣合併、規則不確定的欄位是否啟用、能不能複選。
+- 型別不問：試過的問法在標準答案上都是改錯多於改對（最近一次 2026-12-03），型別照規則判斷。
+- 找漏掉的欄位（暫不做）、必填建議（待實驗）尚未實作，回傳「不做任何修改」的結果；先依 docs/llm_design.md 第 7.2 節實驗，有幫助才寫進程式。
+- 欄位不另外命名：欄位就是範本上的原文，審核規則用流水號指欄位。
 """
 from __future__ import annotations
 
@@ -15,28 +14,20 @@ from ..ir import Document
 from ..models import FieldCandidate
 
 
-def llm_enabled(cfg: dict | None = None) -> bool:
-    return bool(section("llm", cfg).get("enabled", False))
-
-
-def _call_llm(prompt: str, json_schema: dict, cfg: dict | None = None) -> dict | None:  # pragma: no cover
-    """之後接上地端模型（例如 Ollama）。本版不呼叫任何模型。"""
-    return None
-
-
-def suggest_field_ids(labels: list[str], cfg: dict | None = None) -> list[str] | None:
-    """【LLM-H1】欄位英文代號命名。輸入：標籤清單；輸出：代號清單。
-    回傳 None 表示沿用流水號 f01、f02…"""
-    if not llm_enabled(cfg):
-        return None
-    return None
-
-
-def infer_types(candidates: list[FieldCandidate], doc: Document | None = None,
-                cfg: dict | None = None) -> list[FieldCandidate]:
-    """【LLM-H2】不確定欄位（type_uncertain）的型別判斷。輸入：標籤與附近文字；輸出：型別、格式提示。
-    本版原樣回傳，由使用者在覆核時修正。"""
-    return candidates
+def review_candidates(candidates: list[FieldCandidate], doc: Document, cfg: dict | None = None,
+                      client=None, source: bytes | None = None, images=None,
+                      progress=None) -> list[FieldCandidate]:
+    """【LLM-H2】語意審查：勾選矩陣合併、規則不確定的欄位是否啟用、能不能複選。
+    client 可傳入測試用的 FakeClient；省略時依設定檔建立。連不上模型時拋出 LLMUnavailableError。
+    source：範本原檔；images：附圖來源，省略時依原檔產生（沒有原檔時只給文字）。"""
+    from ..llm import get_client, review
+    from ..llm.images import image_source
+    client = client or get_client(cfg)
+    c = section("llm", cfg)
+    if images is None and source is not None and c.get("image", True):
+        images = image_source(doc, candidates, source)
+    return review(doc, candidates, client, c.get("total_timeout_s", 300), source=source, images=images,
+                  progress=progress)
 
 
 def find_missing_fields(doc: Document, candidates: list[FieldCandidate],
