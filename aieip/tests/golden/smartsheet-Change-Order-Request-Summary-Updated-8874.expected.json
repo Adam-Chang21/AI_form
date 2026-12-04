@@ -1,0 +1,180 @@
+{
+ "template": "smartsheet-Change-Order-Request-Summary-Updated-8874.docx",
+ "source": "template/collected/smartsheet/IC-Change-Order-Request-Summary-Updated-8874.docx",
+ "description": "Change Order Request Summary（Smartsheet，Word）。與 Contract Change Order 相同版面：左標籤右填寫格；SUPPORT & JUSTIFICATION 右側第一格是說明、填寫格在下一列；價格與工期兩組；ACCEPTED BY／APPROVED BY 各有簽名（右側跨兩列的格）、姓名職稱、日期。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.96
+  }
+ },
+ "fields": [
+  {
+   "label": "PROJECT NAME",
+   "type": "text",
+   "at": "T1/R1/C2"
+  },
+  {
+   "label": "LOCATION OF WORK",
+   "type": "text",
+   "at": "T1/R2/C2"
+  },
+  {
+   "label": "PROJECT MANAGER",
+   "type": "text",
+   "at": "T1/R3/C2"
+  },
+  {
+   "label": "CLIENT",
+   "type": "text",
+   "at": "T1/R3/C4"
+  },
+  {
+   "label": "REQUESTING PARTY",
+   "type": "text",
+   "at": "T1/R4/C2"
+  },
+  {
+   "label": "DATE OF REQUEST",
+   "type": "date",
+   "at": "T1/R4/C4"
+  },
+  {
+   "label": "CHANGE REQUEST OVERVIEW",
+   "type": "group",
+   "children": [
+    {
+     "label": "DESCRIPTION OF CHANGES NEEDED",
+     "type": "text",
+     "at": "T2/R2/C2"
+    },
+    {
+     "label": "REASON FOR CHANGE",
+     "type": "text",
+     "at": "T2/R3/C2"
+    },
+    {
+     "label": "SUPPORT & JUSTIFICATION DOCUMENTS",
+     "type": "text",
+     "at": "T2/R5/C2"
+    },
+    {
+     "label": "SPECIFICATIONS",
+     "type": "text",
+     "at": "T2/R6/C2"
+    },
+    {
+     "label": "ADDITIONAL INFORMATION",
+     "type": "text",
+     "at": "T2/R7/C2"
+    }
+   ]
+  },
+  {
+   "label": "CHANGE IN CONTRACT PRICE",
+   "type": "group",
+   "children": [
+    {
+     "label": "ORIGINAL PRICE",
+     "type": "number",
+     "at": "T3/R2/C2"
+    },
+    {
+     "label": "NET CHANGES OF PREVIOUS CHANGE ORDERS",
+     "type": "number",
+     "at": "T3/R3/C2"
+    },
+    {
+     "label": "NET INCREASE / DECREASE",
+     "type": "number",
+     "at": "T3/R4/C2"
+    },
+    {
+     "label": "TOTAL CONTRACT PRICE WITH APPROVED CHANGES",
+     "type": "number",
+     "at": "T3/R5/C2"
+    }
+   ]
+  },
+  {
+   "label": "CHANGE IN CONTRACT TIMES",
+   "type": "group",
+   "children": [
+    {
+     "label": "ORIGINAL TIMES",
+     "type": "number",
+     "at": "T3/R2/C4"
+    },
+    {
+     "label": "NET CHANGES OF PREVIOUS CHANGE ORDERS IN DAYS",
+     "type": "number",
+     "at": "T3/R3/C4"
+    },
+    {
+     "label": "NET INCREASE / DECREASE",
+     "type": "number",
+     "at": "T3/R4/C4"
+    },
+    {
+     "label": "TOTAL CONTRACT TIME WITH APPROVED CHANGES",
+     "type": "number",
+     "at": "T3/R5/C4"
+    }
+   ]
+  },
+  {
+   "label": "ACCEPTED BY",
+   "type": "group",
+   "children": [
+    {
+     "label": "SIGNATURE",
+     "type": "text",
+     "at": "T4/R1/C2"
+    },
+    {
+     "label": "NAME & TITLE",
+     "type": "text",
+     "at": "T4/R3/C2"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "T4/R4/C2"
+    }
+   ]
+  },
+  {
+   "label": "APPROVED BY",
+   "type": "group",
+   "children": [
+    {
+     "label": "SIGNATURE",
+     "type": "text",
+     "at": "T4/R1/C4"
+    },
+    {
+     "label": "NAME & TITLE",
+     "type": "text",
+     "at": "T4/R3/C4"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "T4/R4/C4"
+    }
+   ]
+  }
+ ]
+}

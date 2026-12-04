@@ -1,0 +1,431 @@
+{
+ "template": "nthu-國外出差旅費報告表.docx",
+ "source": "template/collected/nthu/國外出差旅費報告表.docx",
+ "description": "國立清華大學國外出差旅費報告表。標題段有頁次；基本資料與出差期間（西元　年　月　日起止共計　日附單據　張）；第 4～22 列是轉置的明細表（每一欄 C6、C8、C12、C16、C19 是一天／一筆，列標籤在左），其中交通費另為一個小二維表（飛機兩列、船舶、大眾陸運工具 × 班次、三個座艙條件的是／否、費用）；C22 為總計欄；備註格印有應檢附文件清單（不是欄位）；最後簽核欄。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "轉置的明細表（每一欄是一筆、列標籤在左）也記為明細表，at 為第一筆的第一格",
+  "是／否兩格勾選的條件記為一題選擇題，at 列出兩格",
+  "簽核欄（標籤在上、簽名格在下）每格一個簽名欄位",
+  "標籤分成多段時合併為一個標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.6,
+   "recall": 0.39
+  }
+ },
+ "fields": [
+  {
+   "label": "第",
+   "type": "number",
+   "at": "P2"
+  },
+  {
+   "label": "共",
+   "type": "number",
+   "at": "P2"
+  },
+  {
+   "label": "姓名",
+   "type": "text",
+   "at": "T1/R1/C4"
+  },
+  {
+   "label": "員工編號",
+   "type": "text",
+   "at": "T1/R1/C10"
+  },
+  {
+   "label": "職稱",
+   "type": "text",
+   "at": "T1/R1/C17"
+  },
+  {
+   "label": "職等",
+   "type": "text",
+   "at": "T1/R1/C23"
+  },
+  {
+   "label": "出差事由",
+   "type": "text",
+   "at": "T1/R2/C4"
+  },
+  {
+   "label": "西元",
+   "type": "date",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "共計",
+   "type": "number",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "附單據",
+   "type": "number",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": "T1/R4/C6",
+   "children": [
+    {
+     "label": "月",
+     "type": "number"
+    },
+    {
+     "label": "日",
+     "type": "number"
+    },
+    {
+     "label": "起訖地點",
+     "type": "text"
+    },
+    {
+     "label": "工作記要",
+     "type": "text"
+    },
+    {
+     "label": "生活費",
+     "type": "number"
+    },
+    {
+     "label": "辦公費",
+     "type": "group",
+     "children": [
+      {
+       "label": "手續費",
+       "type": "number"
+      },
+      {
+       "label": "保險費",
+       "type": "number"
+      },
+      {
+       "label": "行政費",
+       "type": "number"
+      },
+      {
+       "label": "禮品交際及雜費",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "依第九點扣除項目金額",
+     "type": "number"
+    },
+    {
+     "label": "總　計",
+     "type": "number"
+    },
+    {
+     "label": "單據號數",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "交通費",
+   "type": "group",
+   "children": [
+    {
+     "label": "飛機",
+     "type": "group",
+     "children": [
+      {
+       "label": "班 次 (出發地~抵達地)",
+       "type": "text",
+       "at": "T1/R11/C6"
+      },
+      {
+       "label": "座(艙)位僅區分 2 等級",
+       "type": "choice",
+       "at": [
+        "T1/R11/C8",
+        "T1/R11/C11"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "未設有頭等座(艙)位",
+       "type": "choice",
+       "at": [
+        "T1/R11/C12",
+        "T1/R11/C13"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "航(路)程四小時以上",
+       "type": "choice",
+       "at": [
+        "T1/R11/C16",
+        "T1/R11/C18"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "費用 (NT$)",
+       "type": "number",
+       "at": "T1/R11/C19"
+      }
+     ]
+    },
+    {
+     "label": "飛機",
+     "type": "group",
+     "children": [
+      {
+       "label": "班 次 (出發地~抵達地)",
+       "type": "text",
+       "at": "T1/R12/C6"
+      },
+      {
+       "label": "座(艙)位僅區分 2 等級",
+       "type": "choice",
+       "at": [
+        "T1/R12/C8",
+        "T1/R12/C11"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "未設有頭等座(艙)位",
+       "type": "choice",
+       "at": [
+        "T1/R12/C12",
+        "T1/R12/C13"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "航(路)程四小時以上",
+       "type": "choice",
+       "at": [
+        "T1/R12/C16",
+        "T1/R12/C18"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "費用 (NT$)",
+       "type": "number",
+       "at": "T1/R11/C19"
+      }
+     ]
+    },
+    {
+     "label": "船舶",
+     "type": "group",
+     "children": [
+      {
+       "label": "班 次 (出發地~抵達地)",
+       "type": "text",
+       "at": "T1/R13/C6"
+      },
+      {
+       "label": "座(艙)位僅區分 2 等級",
+       "type": "choice",
+       "at": [
+        "T1/R13/C8",
+        "T1/R13/C11"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "未設有頭等座(艙)位",
+       "type": "choice",
+       "at": [
+        "T1/R13/C12",
+        "T1/R13/C13"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "航(路)程四小時以上",
+       "type": "choice",
+       "at": [
+        "T1/R13/C16",
+        "T1/R13/C18"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "費用 (NT$)",
+       "type": "number",
+       "at": "T1/R13/C19"
+      }
+     ]
+    },
+    {
+     "label": "大眾陸運工具",
+     "type": "group",
+     "children": [
+      {
+       "label": "班 次 (出發地~抵達地)",
+       "type": "text",
+       "at": "T1/R14/C6"
+      },
+      {
+       "label": "座(艙)位僅區分 2 等級",
+       "type": "choice",
+       "at": [
+        "T1/R14/C8",
+        "T1/R14/C11"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "未設有頭等座(艙)位",
+       "type": "choice",
+       "at": [
+        "T1/R14/C12",
+        "T1/R14/C13"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "航(路)程四小時以上",
+       "type": "choice",
+       "at": [
+        "T1/R14/C16",
+        "T1/R14/C18"
+       ],
+       "options": [
+        "是",
+        "否"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "費用 (NT$)",
+       "type": "number",
+       "at": "T1/R14/C19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "全程未供膳",
+   "type": "checkbox",
+   "at": "T1/R20/C1"
+  },
+  {
+   "label": "總計(NT$)",
+   "type": "group",
+   "children": [
+    {
+     "label": "交通費",
+     "type": "number",
+     "at": "T1/R11/C22"
+    },
+    {
+     "label": "生活費",
+     "type": "number",
+     "at": "T1/R15/C22"
+    },
+    {
+     "label": "辦公費",
+     "type": "number",
+     "at": "T1/R16/C22"
+    },
+    {
+     "label": "依第九點扣除項目金額",
+     "type": "number",
+     "at": "T1/R20/C22"
+    },
+    {
+     "label": "總　計",
+     "type": "number",
+     "at": "T1/R21/C22"
+    },
+    {
+     "label": "單據號數",
+     "type": "text",
+     "at": "T1/R22/C22"
+    }
+   ]
+  },
+  {
+   "label": "出差人",
+   "type": "text",
+   "at": "T1/R25/C1"
+  },
+  {
+   "label": "單位主管",
+   "type": "text",
+   "at": "T1/R25/C5"
+  },
+  {
+   "label": "主辦人事人員",
+   "type": "text",
+   "at": "T1/R25/C9"
+  },
+  {
+   "label": "主辦會計人員",
+   "type": "text",
+   "at": "T1/R25/C15"
+  },
+  {
+   "label": "機關首長或授權代簽人(授權金額15萬元以下)",
+   "type": "text",
+   "at": "T1/R25/C21"
+  }
+ ]
+}

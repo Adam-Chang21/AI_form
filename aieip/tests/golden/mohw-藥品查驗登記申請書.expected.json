@@ -1,0 +1,246 @@
+{
+ "template": "mohw-藥品查驗登記申請書.docx",
+ "source": "template/collected/mohw/藥品查驗登記申請書.docx",
+ "description": "藥品查驗登記申請書（衛福部）。表格前一段有申請日期與「※收字第＿號」；T1 為多列合併的申請資料（核定／擬定藥品名稱分中文、外文；製造廠與申請者格內有「藥商執照＿字第＿號」；廠址分 Plant／Office 兩列；管理或監製者跨兩列）；T2 為效能、適應症、用法用量與審查欄。標「※」者由主管機關填寫，仍列為欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "「※」（申請人請勿填寫）記號不寫進標籤",
+  "標籤分成多段時（例如「核定藥」「品名稱」）合併為一個標籤",
+  "標籤格本身留有書寫空間、沒有相鄰空白格時，at 為標籤格"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.56
+  }
+ },
+ "fields": [
+  {
+   "label": "申請日期",
+   "type": "date",
+   "at": "P3"
+  },
+  {
+   "label": "收  字  第",
+   "type": "text",
+   "at": "P3"
+  },
+  {
+   "label": "核定藥品名稱",
+   "type": "group",
+   "children": [
+    {
+     "label": "中      文",
+     "type": "text",
+     "at": "T1/R1/C3"
+    },
+    {
+     "label": "外      文",
+     "type": "text",
+     "at": "T1/R1/C5"
+    }
+   ]
+  },
+  {
+   "label": "擬定藥品名稱",
+   "type": "detail_table",
+   "at": "T1/R2/C3",
+   "children": [
+    {
+     "label": "中      文",
+     "type": "text"
+    },
+    {
+     "label": "外      文",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "劑  型",
+   "type": "text",
+   "at": "T1/R5/C2"
+  },
+  {
+   "label": "類別",
+   "type": "text",
+   "at": "T1/R5/C5"
+  },
+  {
+   "label": "包  裝",
+   "type": "text",
+   "at": "T1/R6/C2"
+  },
+  {
+   "label": "限制項目",
+   "type": "text",
+   "at": "T1/R6/C5"
+  },
+  {
+   "label": "製 造 廠名稱/代號",
+   "type": "text",
+   "at": "T1/R7/C2"
+  },
+  {
+   "label": "藥商執照",
+   "type": "text",
+   "at": "T1/R7/C2"
+  },
+  {
+   "label": "廠    址（國別）",
+   "type": "group",
+   "children": [
+    {
+     "label": "Plant",
+     "type": "text",
+     "at": "T1/R8/C2"
+    },
+    {
+     "label": "Office",
+     "type": "text",
+     "at": "T1/R9/C2"
+    }
+   ]
+  },
+  {
+   "label": "申 請 者商號/代號",
+   "type": "text",
+   "at": "T1/R10/C2"
+  },
+  {
+   "label": "藥商執照",
+   "type": "text",
+   "at": "T1/R10/C2"
+  },
+  {
+   "label": "住址",
+   "type": "text",
+   "at": "T1/R11/C2"
+  },
+  {
+   "label": "電話",
+   "type": "text",
+   "at": "T1/R11/C6"
+  },
+  {
+   "label": "負責人姓  名",
+   "type": "text",
+   "at": "T1/R12/C2"
+  },
+  {
+   "label": "住址",
+   "type": "text",
+   "at": "T1/R12/C5"
+  },
+  {
+   "label": "管理或監製者",
+   "type": "group",
+   "children": [
+    {
+     "label": "姓名",
+     "type": "text",
+     "at": "T1/R13/C3"
+    },
+    {
+     "label": "證書",
+     "type": "text",
+     "at": "T1/R13/C4"
+    },
+    {
+     "label": "住址",
+     "type": "text",
+     "at": "T1/R14/C3"
+    }
+   ]
+  },
+  {
+   "label": "原 料 名 稱 及 分 量",
+   "type": "text",
+   "at": "T1/R15/C2"
+  },
+  {
+   "label": "處方依據",
+   "type": "text",
+   "at": "T1/R16/C2"
+  },
+  {
+   "label": "檢驗",
+   "type": "group",
+   "children": [
+    {
+     "label": "來文文號",
+     "type": "date",
+     "at": "T1/R17/C2"
+    },
+    {
+     "label": "FDA研字第",
+     "type": "text",
+     "at": "T1/R17/C2"
+    },
+    {
+     "label": "檢驗結果/規格審查結果",
+     "type": "text",
+     "at": "T1/R18/C2"
+    }
+   ]
+  },
+  {
+   "label": "效 能",
+   "type": "text",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "適 應 症",
+   "type": "text",
+   "at": "T2/R2/C2"
+  },
+  {
+   "label": "用法用量",
+   "type": "text",
+   "at": "T2/R3/C2"
+  },
+  {
+   "label": "審  查  結  果",
+   "type": "text",
+   "at": "T2/R4/C2"
+  },
+  {
+   "label": "承    辦",
+   "type": "text",
+   "at": "T2/R6/C1"
+  },
+  {
+   "label": "審    核",
+   "type": "text",
+   "at": "T2/R6/C3"
+  },
+  {
+   "label": "決    行",
+   "type": "text",
+   "at": "T2/R6/C5"
+  },
+  {
+   "label": "給證日期",
+   "type": "date",
+   "at": "T2/R7/C1"
+  },
+  {
+   "label": "許可證",
+   "type": "text",
+   "at": "T2/R7/C4"
+  },
+  {
+   "label": "備  註",
+   "type": "text",
+   "at": "T2/R8/C1"
+  }
+ ]
+}

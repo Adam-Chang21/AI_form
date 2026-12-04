@@ -1,0 +1,182 @@
+{
+ "template": "smartsheet-Electrical-Work-Order-Template-12207_WORD.docx",
+ "source": "template/collected/smartsheet/IC-Electrical-Work-Order-Template-12207_WORD.docx",
+ "description": "Electrical Work Order（Smartsheet，Word）。T1 左欄左標籤右填寫、右欄標籤在上填寫格在下；T3 為人工、材料兩個 4 列明細表與小計，左下簽名欄（左標籤右填寫）、右下 SUBTOTAL～TOTAL（「enter tax rate」「enter other cost」是提示）。標題在文字方塊中。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "明細表以表頭第一格的類別（LABOR、MATERIAL）為標籤",
+  "標籤分成多段時合併為一個標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.92,
+   "recall": 1.0
+  }
+ },
+ "fields": [
+  {
+   "label": "Client Name",
+   "type": "text",
+   "at": "T1/R2/C2"
+  },
+  {
+   "label": "Work Order Date",
+   "type": "date",
+   "at": "T1/R3/C3"
+  },
+  {
+   "label": "Work Order Number",
+   "type": "text",
+   "at": "T1/R3/C4"
+  },
+  {
+   "label": "Client Phone",
+   "type": "text",
+   "at": "T1/R3/C2"
+  },
+  {
+   "label": "Client Email",
+   "type": "text",
+   "at": "T1/R4/C2"
+  },
+  {
+   "label": "Expected Start Date",
+   "type": "date",
+   "at": "T1/R5/C3"
+  },
+  {
+   "label": "Expected End Date",
+   "type": "date",
+   "at": "T1/R5/C4"
+  },
+  {
+   "label": "Order Received By",
+   "type": "text",
+   "at": "T1/R5/C2"
+  },
+  {
+   "label": "Service Location",
+   "type": "text",
+   "at": "T1/R6/C2"
+  },
+  {
+   "label": "Job Description",
+   "type": "text",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "LABOR",
+   "type": "detail_table",
+   "at": "T3/R2/C1",
+   "children": [
+    {
+     "label": "LABOR DESCRIPTION",
+     "type": "text"
+    },
+    {
+     "label": "PRIORITY",
+     "type": "text"
+    },
+    {
+     "label": "HOURS",
+     "type": "number"
+    },
+    {
+     "label": "AMOUNT",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "LABOR TOTAL",
+   "type": "number",
+   "at": "T3/R6/C6"
+  },
+  {
+   "label": "MATERIAL",
+   "type": "detail_table",
+   "at": "T3/R9/C1",
+   "children": [
+    {
+     "label": "MATERIAL DESCRIPTION",
+     "type": "text"
+    },
+    {
+     "label": "QUANTITY",
+     "type": "number"
+    },
+    {
+     "label": "PRICE PER UNIT",
+     "type": "number"
+    },
+    {
+     "label": "AMOUNT",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "MATERIAL TOTAL",
+   "type": "number",
+   "at": "T3/R13/C6"
+  },
+  {
+   "label": "Contractor Signature",
+   "type": "text",
+   "at": "T3/R15/C3"
+  },
+  {
+   "label": "Date of Contractor Signature",
+   "type": "date",
+   "at": "T3/R16/C3"
+  },
+  {
+   "label": "Approving Party Name and Title",
+   "type": "text",
+   "at": "T3/R17/C3"
+  },
+  {
+   "label": "Approving Party Signature",
+   "type": "text",
+   "at": "T3/R18/C3"
+  },
+  {
+   "label": "Date of Approval",
+   "type": "date",
+   "at": "T3/R19/C3"
+  },
+  {
+   "label": "SUBTOTAL",
+   "type": "number",
+   "at": "T3/R15/C6"
+  },
+  {
+   "label": "TAX RATE %",
+   "type": "number",
+   "at": "T3/R16/C6"
+  },
+  {
+   "label": "TOTAL TAX",
+   "type": "number",
+   "at": "T3/R17/C6"
+  },
+  {
+   "label": "OTHER",
+   "type": "number",
+   "at": "T3/R18/C6"
+  },
+  {
+   "label": "TOTAL",
+   "type": "number",
+   "at": "T3/R19/C6"
+  }
+ ]
+}

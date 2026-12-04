@@ -1,0 +1,256 @@
+{
+  "form_type": "佣金申請",
+  "version": "demo-2026-11-11",
+  "note": "示範用佣金申請規則：8 條程式（含查訂單、查事前單）、1 條 AI、1 條 AI 事實抽取。",
+  "rules": [
+    {
+      "id": "COMM_REQUIRED",
+      "form_type": "佣金申請",
+      "fields": [
+        "app_type",
+        "order_no",
+        "customer",
+        "machine_price",
+        "commission_pct",
+        "commission_amount",
+        "invoice_note",
+        "payout_amount",
+        "reason"
+      ],
+      "text": "基本欄位都要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還有必填欄位沒填",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_APP_TYPE",
+      "form_type": "佣金申請",
+      "fields": [
+        "app_type"
+      ],
+      "text": "申請類別只能是事前或事後",
+      "executor": "program",
+      "check": {
+        "kind": "in_list",
+        "params": {
+          "allowed": [
+            "事前",
+            "事後"
+          ]
+        }
+      },
+      "severity": "must",
+      "message": "申請類別要選「事前」或「事後」",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_PAYEE_MISSING",
+      "form_type": "佣金申請",
+      "fields": [
+        "payee"
+      ],
+      "text": "受領人要填",
+      "executor": "program",
+      "check": {
+        "kind": "required",
+        "params": {}
+      },
+      "severity": "must",
+      "message": "還沒填受領人（佣金要付給誰）",
+      "source": "自訂（待業師確認）"
+    },
+    {
+      "id": "COMM_AMOUNT_CALC",
+      "form_type": "佣金申請",
+      "fields": [
+        "commission_pct",
+        "machine_price",
+        "commission_amount"
+      ],
+      "text": "佣金比率 × 機台價格 ＝ 佣金金額",
+      "executor": "program",
+      "check": {
+        "kind": "product_equals",
+        "params": {
+          "percent": true,
+          "tolerance": 1
+        }
+      },
+      "severity": "must",
+      "message": "佣金金額和「比率 × 機台價格」對不起來",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_ORDER_MATCH",
+      "form_type": "佣金申請",
+      "fields": [
+        "order_no",
+        "customer",
+        "machine_price"
+      ],
+      "text": "客戶名稱、機台價格要和訂單一致",
+      "executor": "program",
+      "check": {
+        "kind": "lookup_match",
+        "params": {
+          "table": "orders",
+          "key_field": "order_no",
+          "key_column": "order_no",
+          "match": {
+            "customer": "customer",
+            "machine_price": "price"
+          }
+        }
+      },
+      "severity": "must",
+      "message": "客戶名稱或機台價格和訂單不一致（常見原因：套用舊範本）",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_PRIOR_REQUIRED",
+      "form_type": "佣金申請",
+      "fields": [
+        "app_type",
+        "prior_app_no"
+      ],
+      "text": "事後申請要填對應的事前申請單號",
+      "executor": "program",
+      "check": {
+        "kind": "required_if",
+        "params": {
+          "equals": "事後"
+        }
+      },
+      "severity": "must",
+      "message": "事後申請要填對應的事前申請單號",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_PRIOR_MATCH",
+      "form_type": "佣金申請",
+      "fields": [
+        "prior_app_no",
+        "order_no",
+        "customer",
+        "commission_amount"
+      ],
+      "text": "事後申請要有對應的事前申請，且客戶、訂單、金額一致",
+      "executor": "program",
+      "check": {
+        "kind": "lookup_match",
+        "params": {
+          "table": "prior_apps",
+          "when_field": "app_type",
+          "when_equals": "事後",
+          "key_field": "prior_app_no",
+          "key_column": "app_no",
+          "match": {
+            "order_no": "order_no",
+            "customer": "customer",
+            "commission_amount": "commission_amount"
+          }
+        }
+      },
+      "severity": "must",
+      "message": "找不到對應的事前申請，或內容和事前申請不一致",
+      "source": "業師 10/27"
+    },
+    {
+      "id": "COMM_POST_PAYMENT",
+      "form_type": "佣金申請",
+      "fields": [
+        "app_type",
+        "payment_done_date",
+        "payment_proof"
+      ],
+      "text": "事後申請要填收款完成日與收款證明",
+      "executor": "program",
+      "check": {
+        "kind": "required_if",
+        "params": {
+          "equals": "事後"
+        }
+      },
+      "severity": "must",
+      "message": "事後申請要附收款完成日與收款證明",
+      "source": "10/30 決定（業師：收款完成後才申請）"
+    },
+    {
+      "id": "COMM_REASON_SPECIFIC",
+      "form_type": "佣金申請",
+      "fields": [
+        "reason"
+      ],
+      "text": "佣金說明要具體寫出仲介做了什麼",
+      "executor": "ai",
+      "question": "這段佣金說明有沒有具體寫出仲介／受領人做了什麼事（例如介紹哪個客戶、協助了什麼）？",
+      "good_examples": [
+        "王先生引薦華新塑膠廠長，並安排兩次參觀本公司產線",
+        "仲介協助翻譯技術文件並陪同客戶驗機"
+      ],
+      "bad_examples": [
+        "照例申請",
+        "協助業務推廣",
+        "詳見附件"
+      ],
+      "severity": "suggest",
+      "message": "佣金說明太籠統，請寫出仲介介紹了誰、協助了什麼",
+      "source": "自訂（待業師確認）"
+    },
+    {
+      "id": "COMM_INVOICE_PAYOUT",
+      "form_type": "佣金申請",
+      "fields": [
+        "invoice_note"
+      ],
+      "text": "要寫清楚會不會開發票，撥付金額要依此計算（有發票 ×1.05，無發票扣 8%）",
+      "executor": "ai_facts",
+      "facts": [
+        {
+          "id": "invoice_yes",
+          "question": "原文有沒有明確寫到：對方（受領人）會開立發票？"
+        },
+        {
+          "id": "invoice_no",
+          "question": "原文有沒有明確寫到：對方不開或無法開立發票（例如個人、海外）？"
+        }
+      ],
+      "derive": [
+        {
+          "when": {
+            "invoice_yes": "yes",
+            "invoice_no": "no"
+          },
+          "value": 1.05
+        },
+        {
+          "when": {
+            "invoice_no": "yes",
+            "invoice_yes": "no"
+          },
+          "value": 0.92
+        }
+      ],
+      "compare": {
+        "kind": "multiply_equals",
+        "fields": [
+          "commission_amount",
+          "payout_amount"
+        ],
+        "params": {
+          "tolerance": 1
+        }
+      },
+      "on_unsure": "fail",
+      "unsure_message": "沒有寫清楚會不會開發票，無法核對撥付金額，請寫明「會開立發票」或「不開發票」",
+      "severity": "suggest",
+      "message": "撥付金額和發票說明對不起來（有發票 ×1.05，無發票扣 8%）",
+      "source": "業師 10/27"
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+ "template": "mohw-中藥貨品進口專案申請表1090828.docx",
+ "source": "template/collected/mohw/中藥貨品進口專案申請表(1090828).docx",
+ "description": "中藥貨品進口專案申請表（衛福部）。表格前一段為申請日期（年月日）；主表①申請人等為標籤格本身書寫（標籤格內有空白段落）；品項表頭＋一列；備註格內有其他證明文件 □ 複選、用途 □ 選項（各用途下還有子選項與底線）；右側核准日期、有效日期、收件號碼等標「*」者由主管機關填寫。2 個文字方塊不列入。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "同一段內的中英文標籤照原文",
+  "中英對照分成兩段時，標籤取第一段",
+  "「*申請者免填」的「*」不是必填記號",
+  "標籤格本身留有書寫空間、沒有相鄰空白格時，at 為標籤格",
+  "選項附帶的填寫區是選擇題底下的子節點：沒有自己的標籤時標籤為選項本身，有自己的標籤時用自己的標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.75,
+   "recall": 0.51
+  }
+ },
+ "fields": [
+  {
+   "label": "申請日期",
+   "type": "date",
+   "at": "P6"
+  },
+  {
+   "label": "申請人Applicant",
+   "type": "text",
+   "at": "T1/R1/C1"
+  },
+  {
+   "label": "生產國別Country of origin",
+   "type": "text",
+   "at": "T1/R1/C3"
+  },
+  {
+   "label": "統一編號Unified code",
+   "type": "text",
+   "at": "T1/R2/C1"
+  },
+  {
+   "label": "起運口岸(國家)Shipping port",
+   "type": "text",
+   "at": "T1/R2/C3"
+  },
+  {
+   "label": "地址及電話Address and Telephone No.",
+   "type": "text",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "賣方國家Country of seller",
+   "type": "text",
+   "at": "T1/R3/C3"
+  },
+  {
+   "label": "項次",
+   "type": "number",
+   "at": "T1/R5/C1"
+  },
+  {
+   "label": "貨名、規格、廠牌及製造廠名稱",
+   "type": "text",
+   "at": "T1/R5/C2"
+  },
+  {
+   "label": "貨品分類稅則號列",
+   "type": "text",
+   "at": "T1/R5/C3"
+  },
+  {
+   "label": "數量",
+   "type": "number",
+   "at": "T1/R5/C5"
+  },
+  {
+   "label": "單位",
+   "type": "text",
+   "at": "T1/R5/C6"
+  },
+  {
+   "label": "備註 Remarks",
+   "type": "group",
+   "children": [
+    {
+     "label": "其他證明文件",
+     "type": "choice",
+     "at": "T1/R6/C1/P6",
+     "options": [
+      "藥商許可執照",
+      "產品用途及說明",
+      "研發測試計畫",
+      "展覽計畫說明",
+      "主管機關用途證明或同意進口文件"
+     ],
+     "multiple": true
+    },
+    {
+     "label": "用途",
+     "type": "choice",
+     "at": [
+      "T1/R6/C1/P8",
+      "T1/R6/C1/P10",
+      "T1/R6/C1/P12",
+      "T1/R6/C1/P13",
+      "T1/R6/C1/P19",
+      "T1/R6/C1/P22"
+     ],
+     "options": [
+      "申請H01免查驗",
+      "藥品查驗登記",
+      "臨床試驗用藥物(藥品)",
+      "展示用中藥(材)",
+      "自用原料藥",
+      "非中藥用途貨品進口"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "申請H01免查驗",
+       "type": "group",
+       "children": [
+        {
+         "label": "報單碼",
+         "type": "text",
+         "at": "T1/R6/C1/P8"
+        },
+        {
+         "label": "申請H01免查驗",
+         "type": "choice",
+         "at": "T1/R6/C1/P9",
+         "options": [
+          "新鮮品",
+          "非中藥用途"
+         ],
+         "multiple": false,
+         "children": [
+          {
+           "label": "非中藥用途",
+           "type": "text",
+           "at": "T1/R6/C1/P9"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "label": "非中藥用途貨品進口",
+       "type": "choice",
+       "at": [
+        "T1/R6/C1/P23",
+        "T1/R6/C1/P24"
+       ],
+       "options": [
+        "食品",
+        "研發",
+        "試製",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "食品",
+         "type": "text",
+         "at": "T1/R6/C1/P23"
+        },
+        {
+         "label": "研發",
+         "type": "text",
+         "at": "T1/R6/C1/P23"
+        },
+        {
+         "label": "試製",
+         "type": "text",
+         "at": "T1/R6/C1/P24"
+        },
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R6/C1/P24"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "核准日期",
+   "type": "date",
+   "at": "T1/R8/C3"
+  },
+  {
+   "label": "有效日期",
+   "type": "date",
+   "at": "T1/R10/C3"
+  },
+  {
+   "label": "申請人簽名加蓋章 Signature of Applicant",
+   "type": "text",
+   "at": "T1/R12/C3"
+  },
+  {
+   "label": "收件號碼",
+   "type": "text",
+   "at": "T1/R13/C4"
+  },
+  {
+   "label": "收件日期",
+   "type": "date",
+   "at": "T1/R13/C4"
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "template": "request-for-information-template-23.docx",
+ "source": "template/collected/templatelab/request-for-information-template-23.docx",
+ "description": "Construction Request for Information。表格中每個方框左上角為標籤、方框內為填寫區（IR 中方框被切成多個儲存格）；表格下方兩段標題後為空白填寫區。",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格（標籤後留白）時為標籤格",
+  "同名欄位以上層標題區分：上層標題是群組，例如「電子製程」底下的「生管」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "方框在 IR 中被切成多個儲存格時（標籤格＋無框線的相鄰格），at 以清單列出方框內所有儲存格，第一個為標籤格；偵測位置落在任一格即算對到"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.91
+  }
+ },
+ "fields": [
+  {
+   "label": "CONTRACTOR COMPANY",
+   "type": "text",
+   "at": [
+    "T1/R1/C3",
+    "T1/R1/C4",
+    "T1/R1/C5",
+    "T1/R1/C6",
+    "T1/R2/C3",
+    "T1/R2/C4",
+    "T1/R2/C5",
+    "T1/R2/C6",
+    "T1/R3/C3",
+    "T1/R3/C4",
+    "T1/R3/C5",
+    "T1/R3/C6"
+   ]
+  },
+  {
+   "label": "RFI REQUESTER",
+   "type": "text",
+   "at": [
+    "T1/R4/C3",
+    "T1/R4/C4",
+    "T1/R5/C3",
+    "T1/R5/C4",
+    "T1/R6/C3",
+    "T1/R6/C4",
+    "T1/R7/C3",
+    "T1/R7/C4"
+   ]
+  },
+  {
+   "label": "RFI DATE",
+   "type": "date",
+   "at": [
+    "T1/R4/C5",
+    "T1/R4/C6",
+    "T1/R5/C6",
+    "T1/R6/C5",
+    "T1/R6/C6",
+    "T1/R7/C5",
+    "T1/R7/C6"
+   ]
+  },
+  {
+   "label": "RFI",
+   "type": "text",
+   "at": [
+    "T1/R5/C2",
+    "T1/R7/C2"
+   ]
+  },
+  {
+   "label": "PROJECT NAME",
+   "type": "text",
+   "at": [
+    "T1/R8/C1",
+    "T1/R8/C2",
+    "T1/R9/C1",
+    "T1/R9/C2",
+    "T1/R10/C1",
+    "T1/R10/C2"
+   ]
+  },
+  {
+   "label": "DESIGN FIRM",
+   "type": "text",
+   "at": [
+    "T1/R8/C3",
+    "T1/R8/C4",
+    "T1/R8/C5",
+    "T1/R8/C6",
+    "T1/R9/C3",
+    "T1/R9/C4",
+    "T1/R9/C5",
+    "T1/R9/C6",
+    "T1/R10/C3",
+    "T1/R10/C4",
+    "T1/R10/C5",
+    "T1/R10/C6"
+   ]
+  },
+  {
+   "label": "PROJECT NUMBER",
+   "type": "text",
+   "at": [
+    "T1/R11/C1",
+    "T1/R12/C1",
+    "T1/R13/C1"
+   ]
+  },
+  {
+   "label": "CONST. PROJECT MANAGER",
+   "type": "text",
+   "at": [
+    "T1/R11/C2",
+    "T1/R12/C2",
+    "T1/R13/C2"
+   ]
+  },
+  {
+   "label": "RFI RESPONDER",
+   "type": "text",
+   "at": [
+    "T1/R11/C3",
+    "T1/R11/C4",
+    "T1/R12/C3",
+    "T1/R12/C4",
+    "T1/R13/C3",
+    "T1/R13/C4"
+   ]
+  },
+  {
+   "label": "RFI DATE RESPONDED",
+   "type": "date",
+   "at": [
+    "T1/R11/C5",
+    "T1/R11/C6",
+    "T1/R12/C5",
+    "T1/R12/C6",
+    "T1/R13/C5",
+    "T1/R13/C6"
+   ]
+  },
+  {
+   "label": "Requested Information/Clarification",
+   "type": "text",
+   "at": "P8"
+  },
+  {
+   "label": "Response",
+   "type": "text",
+   "at": "P20"
+  }
+ ]
+}

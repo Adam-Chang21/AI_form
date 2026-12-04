@@ -1,0 +1,23 @@
+[
+ {
+  "app_no": "CP-2026-031",
+  "order_no": "E6A0303",
+  "customer": "越南 Minh An Co., Ltd.",
+  "commission_pct": 3,
+  "commission_amount": 186000
+ },
+ {
+  "app_no": "CP-2026-032",
+  "order_no": "E6A0305",
+  "customer": "泰國 Siam Tooling Co., Ltd.",
+  "commission_pct": 4,
+  "commission_amount": 204000
+ },
+ {
+  "app_no": "CP-2026-033",
+  "order_no": "E6A0308",
+  "customer": "桃園瑞峰自動化股份有限公司",
+  "commission_pct": 2,
+  "commission_amount": 129000
+ }
+]

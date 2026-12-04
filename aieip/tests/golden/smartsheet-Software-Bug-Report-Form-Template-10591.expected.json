@@ -1,0 +1,139 @@
+{
+ "template": "smartsheet-Software-Bug-Report-Form-Template-10591.xlsx",
+ "source": "template/collected/smartsheet/IC-Software-Bug-Report-Form-Template-10591.xlsx",
+ "description": "Software Bug Report Form（Smartsheet，Excel）。版面同 Bug Report Form：兩欄標籤在上、填寫格在下；四組選擇題的選項文字在 B／D 欄，右側窄欄頂端印「X」（欄標題：在此打 X），勾選格在選項右邊的窄欄。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "勾選格與選項文字分在不同格時，at 為各選項的勾選格（此表勾選格在選項右邊的窄欄）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.19,
+   "recall": 0.3
+  }
+ },
+ "fields": [
+  {
+   "label": "SUBMITTED BY",
+   "type": "text",
+   "at": "S1/T1/R3/C1"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "S1/T1/R3/C3"
+  },
+  {
+   "label": "SUMMARY",
+   "type": "text",
+   "at": "S1/T1/R6/C1"
+  },
+  {
+   "label": "FILE ATTACHMENT(S)",
+   "type": "text",
+   "at": "S1/T1/R6/C3"
+  },
+  {
+   "label": "DESCRIPTION",
+   "type": "text",
+   "at": [
+    "S1/T1/R8/C1",
+    "S1/T1/R9/C1"
+   ]
+  },
+  {
+   "label": "ADDITIONAL INFORMATION",
+   "type": "text",
+   "at": [
+    "S1/T1/R8/C3",
+    "S1/T1/R9/C3"
+   ]
+  },
+  {
+   "label": "SCREENSHOT DEMONSTRATING BUG'S BEHAVIOR",
+   "type": "text",
+   "at": [
+    "S1/T1/R11/C1",
+    "S1/T1/R12/C1"
+   ]
+  },
+  {
+   "label": "REPORT VIEW STATUS",
+   "type": "choice",
+   "at": [
+    "S1/T1/R14/C2",
+    "S1/T1/R15/C2"
+   ],
+   "options": [
+    "Public",
+    "Private"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "REPRODUCIBILITY",
+   "type": "choice",
+   "at": [
+    "S1/T1/R14/C4",
+    "S1/T1/R15/C4"
+   ],
+   "options": [
+    "Always Occurs",
+    "intermittently Occurs"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "SEVERITY",
+   "type": "choice",
+   "at": [
+    "S1/T1/R18/C2",
+    "S1/T1/R19/C2",
+    "S1/T1/R20/C2",
+    "S1/T1/R21/C2"
+   ],
+   "options": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "PRIORITY",
+   "type": "choice",
+   "at": [
+    "S1/T1/R18/C4",
+    "S1/T1/R19/C4",
+    "S1/T1/R20/C4",
+    "S1/T1/R21/C4"
+   ],
+   "options": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "STATUS DESCRIPTION",
+   "type": "text",
+   "at": "S1/T1/R24/C1"
+  },
+  {
+   "label": "FIXED BY",
+   "type": "text",
+   "at": "S1/T1/R24/C3"
+  }
+ ]
+}

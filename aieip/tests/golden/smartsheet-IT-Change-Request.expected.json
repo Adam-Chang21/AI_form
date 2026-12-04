@@ -1,0 +1,233 @@
+{
+ "template": "smartsheet-IT-Change-Request.xlsx",
+ "source": "template/collected/smartsheet/IC-IT-Change-Request-Form-Template.xlsx",
+ "description": "IT Change Request Form（Smartsheet 範本，Excel）。左標籤右填寫格；REQUEST DETAILS、IMPACTS、RISK、CAB/ECAB、DECISION 為區塊標題列。Priority、Change Type、Decision 三格有資料驗證下拉清單（來源在 Dropdown Keys 工作表），記為選擇題。已處理：已填好的「EXAMPLE - IT Change Request」工作表設為隱藏；Dropdown Keys、Disclaimer 工作表不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤",
+  "Excel 資料驗證的下拉清單是選擇題，選項為清單內容"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.74,
+   "recall": 1.0
+  }
+ },
+ "fields": [
+  {
+   "label": "Organization",
+   "type": "text",
+   "at": "S1/T1/R2/C2"
+  },
+  {
+   "label": "Request Number",
+   "type": "text",
+   "at": "S1/T1/R2/C5"
+  },
+  {
+   "label": "Department",
+   "type": "text",
+   "at": "S1/T1/R3/C2"
+  },
+  {
+   "label": "Date Requested",
+   "type": "date",
+   "at": "S1/T1/R3/C5"
+  },
+  {
+   "label": "Attachments",
+   "type": "text",
+   "at": "S1/T1/R4/C2"
+  },
+  {
+   "label": "Date Needed",
+   "type": "date",
+   "at": "S1/T1/R4/C5"
+  },
+  {
+   "label": "Requester's Name and Title",
+   "type": "text",
+   "at": "S1/T1/R5/C2"
+  },
+  {
+   "label": "Requester's Email",
+   "type": "text",
+   "at": "S1/T1/R5/C4"
+  },
+  {
+   "label": "Manager's Name",
+   "type": "text",
+   "at": "S1/T1/R6/C2"
+  },
+  {
+   "label": "Manager's Email",
+   "type": "text",
+   "at": "S1/T1/R6/C4"
+  },
+  {
+   "label": "REQUEST DETAILS",
+   "type": "group",
+   "children": [
+    {
+     "label": "Change Description",
+     "type": "text",
+     "at": "S1/T1/R8/C2"
+    },
+    {
+     "label": "Change Reason",
+     "type": "text",
+     "at": "S1/T1/R9/C2"
+    },
+    {
+     "label": "Associated Incidences",
+     "type": "text",
+     "at": "S1/T1/R10/C2"
+    },
+    {
+     "label": "Location",
+     "type": "text",
+     "at": "S1/T1/R11/C2"
+    },
+    {
+     "label": "Priority",
+     "type": "choice",
+     "at": "S1/T1/R11/C5",
+     "options": [
+      "Low",
+      "Medium",
+      "High"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "Attachments",
+     "type": "text",
+     "at": "S1/T1/R12/C2"
+    },
+    {
+     "label": "Change Type",
+     "type": "choice",
+     "at": "S1/T1/R12/C5",
+     "options": [
+      "Normal",
+      "Standard",
+      "Emergency"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "IMPACTS",
+   "type": "group",
+   "children": [
+    {
+     "label": "Service Impact",
+     "type": "text",
+     "at": "S1/T1/R14/C2"
+    },
+    {
+     "label": "CI Impact",
+     "type": "text",
+     "at": "S1/T1/R15/C2"
+    },
+    {
+     "label": "Budget Impact",
+     "type": "text",
+     "at": "S1/T1/R16/C2"
+    },
+    {
+     "label": "Scope Impact",
+     "type": "text",
+     "at": "S1/T1/R17/C2"
+    },
+    {
+     "label": "Timeline Impact",
+     "type": "text",
+     "at": "S1/T1/R18/C2"
+    },
+    {
+     "label": "Resources Impact",
+     "type": "text",
+     "at": "S1/T1/R19/C2"
+    }
+   ]
+  },
+  {
+   "label": "RISK",
+   "type": "group",
+   "children": [
+    {
+     "label": "Risk Analysis",
+     "type": "text",
+     "at": "S1/T1/R21/C2"
+    }
+   ]
+  },
+  {
+   "label": "Change Advisory Board (CAB) / Emergency Change Advisory Board (ECAB) Decision",
+   "type": "group",
+   "children": [
+    {
+     "label": "CAB Decision",
+     "type": "text",
+     "at": "S1/T1/R23/C2"
+    },
+    {
+     "label": "CAB Comments",
+     "type": "text",
+     "at": "S1/T1/R24/C2"
+    },
+    {
+     "label": "ECAB Decision",
+     "type": "text",
+     "at": "S1/T1/R25/C2"
+    },
+    {
+     "label": "ECAB Comments",
+     "type": "text",
+     "at": "S1/T1/R26/C2"
+    }
+   ]
+  },
+  {
+   "label": "DECISION",
+   "type": "group",
+   "children": [
+    {
+     "label": "Name",
+     "type": "text",
+     "at": "S1/T1/R28/C2"
+    },
+    {
+     "label": "Date",
+     "type": "date",
+     "at": "S1/T1/R28/C5"
+    },
+    {
+     "label": "Title",
+     "type": "text",
+     "at": "S1/T1/R29/C2"
+    },
+    {
+     "label": "Decision",
+     "type": "choice",
+     "at": "S1/T1/R29/C5",
+     "options": [
+      "APPROVED",
+      "DENIED"
+     ],
+     "multiple": false
+    }
+   ]
+  }
+ ]
+}

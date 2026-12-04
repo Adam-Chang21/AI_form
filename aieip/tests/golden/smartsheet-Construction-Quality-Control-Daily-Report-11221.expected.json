@@ -1,0 +1,216 @@
+{
+ "template": "smartsheet-Construction-Quality-Control-Daily-Report-11221.xlsx",
+ "source": "template/collected/smartsheet/IC-Construction-Quality-Control-Daily-Report-11221.xlsx",
+ "description": "Construction Quality Control Daily Report（Smartsheet，Excel）。區塊標題列＋標籤在上、填寫格在下；活動明細 7 列與 TOTALS（公式）；QC INSPECTION DETAILS 下一列為說明、再下一列為填寫格；TEST DETAILS、VISITOR INFORMATION 各 5 列；最後簽名列。A 欄為邊欄。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "公式格（自動計算）也是欄位",
+  "區塊標題列下方只有一個整列空白格時，區塊標題就是該格的標籤",
+  "標籤分成多段時合併為一個標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.94,
+   "recall": 0.68
+  }
+ },
+ "fields": [
+  {
+   "label": "PROJECT DETAILS",
+   "type": "group",
+   "children": [
+    {
+     "label": "PROJECT NAME",
+     "type": "text",
+     "at": "S1/T1/R5/C2"
+    },
+    {
+     "label": "PROJECT #",
+     "type": "text",
+     "at": "S1/T1/R5/C8"
+    },
+    {
+     "label": "PROJECT LOCATION",
+     "type": "text",
+     "at": "S1/T1/R7/C2"
+    },
+    {
+     "label": "REPORT #",
+     "type": "text",
+     "at": "S1/T1/R7/C8"
+    },
+    {
+     "label": "CONTRACTOR NAME",
+     "type": "text",
+     "at": "S1/T1/R9/C2"
+    },
+    {
+     "label": "CONTRACTOR POINT OF CONTACT",
+     "type": "text",
+     "at": "S1/T1/R9/C5"
+    },
+    {
+     "label": "CONTRACTOR PHONE",
+     "type": "text",
+     "at": "S1/T1/R9/C8"
+    },
+    {
+     "label": "OWNER NAME",
+     "type": "text",
+     "at": "S1/T1/R11/C2"
+    },
+    {
+     "label": "OWNER POINT OF CONTACT",
+     "type": "text",
+     "at": "S1/T1/R11/C5"
+    },
+    {
+     "label": "OWNER PHONE",
+     "type": "text",
+     "at": "S1/T1/R11/C8"
+    },
+    {
+     "label": "WEATHER",
+     "type": "text",
+     "at": "S1/T1/R13/C2"
+    },
+    {
+     "label": "TEMPERATURE",
+     "type": "number",
+     "at": "S1/T1/R13/C4"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "S1/T1/R13/C5"
+    },
+    {
+     "label": "TIME",
+     "type": "text",
+     "at": "S1/T1/R13/C8"
+    }
+   ]
+  },
+  {
+   "label": "CONTRACTOR / SUBCONTRACTOR ACTIVITY DETAILS",
+   "type": "group",
+   "children": [
+    {
+     "label": "明細表",
+     "type": "detail_table",
+     "at": "S1/T1/R17/C2",
+     "children": [
+      {
+       "label": "DESCRIBE WORK PROGRESS",
+       "type": "text"
+      },
+      {
+       "label": "CONTRACTOR / SUBCONTRACTOR",
+       "type": "text"
+      },
+      {
+       "label": "EQUIPMENT USED",
+       "type": "text"
+      },
+      {
+       "label": "TRADE",
+       "type": "text"
+      },
+      {
+       "label": "No. of WORKERS",
+       "type": "number"
+      },
+      {
+       "label": "TOTAL HOURS",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "TOTALS",
+     "type": "group",
+     "children": [
+      {
+       "label": "No. of WORKERS",
+       "type": "number",
+       "at": "S1/T1/R24/C8"
+      },
+      {
+       "label": "TOTAL HOURS",
+       "type": "number",
+       "at": "S1/T1/R24/C9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "QC INSPECTION DETAILS",
+   "type": "text",
+   "at": "S1/T1/R28/C2"
+  },
+  {
+   "label": "TEST DETAILS",
+   "type": "detail_table",
+   "at": "S1/T1/R32/C2",
+   "children": [
+    {
+     "label": "TESTS PERFORMED",
+     "type": "text"
+    },
+    {
+     "label": "TEST RESULTS",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "VISITOR INFORMATION",
+   "type": "detail_table",
+   "at": "S1/T1/R40/C2",
+   "children": [
+    {
+     "label": "VISITOR NAME",
+     "type": "text"
+    },
+    {
+     "label": "REPRESENTING",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "RECEIVED MATERIALS DETAILS",
+   "type": "text",
+   "at": "S1/T1/R47/C2"
+  },
+  {
+   "label": "ADDITIONAL REMARKS",
+   "type": "text",
+   "at": "S1/T1/R50/C2"
+  },
+  {
+   "label": "PREPARER NAME",
+   "type": "text",
+   "at": "S1/T1/R53/C2"
+  },
+  {
+   "label": "TITLE",
+   "type": "text",
+   "at": "S1/T1/R53/C3"
+  },
+  {
+   "label": "SIGNATURE",
+   "type": "text",
+   "at": "S1/T1/R53/C7"
+  }
+ ]
+}

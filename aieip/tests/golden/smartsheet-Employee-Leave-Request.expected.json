@@ -1,0 +1,175 @@
+{
+ "template": "smartsheet-Employee-Leave-Request.xlsx",
+ "source": "template/collected/smartsheet/IC-Employee-Leave-Request-Form-10678.xlsx",
+ "description": "Employee Leave Request Form（Smartsheet 範本，Excel）。標籤在上、填寫格在下；LEAVE DETAILS 為 7 列明細表；簽名列兩組；LEAVE CODES 表前 4 列已印好代碼，後 4 列空白供填寫未列的代碼（並排兩組 DESCRIPTION｜CODE，是兩個明細表）；最下方 ADMINISTRATIVE USE ONLY（左側標題跨兩列）。Disclaimer 工作表不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "並排的兩組相同表頭是兩個明細表"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.87,
+   "recall": 0.7
+  }
+ },
+ "fields": [
+  {
+   "label": "EMPLOYEE NAME",
+   "type": "text",
+   "at": "S1/T1/R3/C1"
+  },
+  {
+   "label": "EMPLOYEE ID NUMBER",
+   "type": "text",
+   "at": "S1/T1/R3/C3"
+  },
+  {
+   "label": "TODAY'S DATE",
+   "type": "date",
+   "at": "S1/T1/R3/C4"
+  },
+  {
+   "label": "EMPLOYEE EMAIL",
+   "type": "text",
+   "at": "S1/T1/R5/C1"
+  },
+  {
+   "label": "WORK PHONE",
+   "type": "text",
+   "at": "S1/T1/R5/C3"
+  },
+  {
+   "label": "PERSONAL PHONE",
+   "type": "text",
+   "at": "S1/T1/R5/C4"
+  },
+  {
+   "label": "DEPARTMENT NAME",
+   "type": "text",
+   "at": "S1/T1/R7/C1"
+  },
+  {
+   "label": "SUPERVISOR NAME",
+   "type": "text",
+   "at": "S1/T1/R7/C3"
+  },
+  {
+   "label": "LEAVE DETAILS",
+   "type": "detail_table",
+   "at": "S1/T1/R11/C1",
+   "children": [
+    {
+     "label": "START DATE",
+     "type": "date"
+    },
+    {
+     "label": "END DATE",
+     "type": "date"
+    },
+    {
+     "label": "NUMBER OF HOURS REQUESTED",
+     "type": "number"
+    },
+    {
+     "label": "LEAVE CODE",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "EMPLOYEE NAME",
+   "type": "text",
+   "at": "S1/T1/R19/C1"
+  },
+  {
+   "label": "EMPLOYEE SIGNATURE",
+   "type": "text",
+   "at": "S1/T1/R19/C2"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "S1/T1/R19/C4"
+  },
+  {
+   "label": "SUPERVISOR NAME",
+   "type": "text",
+   "at": "S1/T1/R22/C1"
+  },
+  {
+   "label": "SUPERVISOR SIGNATURE",
+   "type": "text",
+   "at": "S1/T1/R22/C2"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "S1/T1/R22/C4"
+  },
+  {
+   "label": "LEAVE CODES enter description for codes not listed",
+   "type": "group",
+   "children": [
+    {
+     "label": "明細表",
+     "type": "detail_table",
+     "at": "S1/T1/R30/C1",
+     "children": [
+      {
+       "label": "DESCRIPTION",
+       "type": "text"
+      },
+      {
+       "label": "CODE",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "label": "明細表",
+     "type": "detail_table",
+     "at": "S1/T1/R30/C3",
+     "children": [
+      {
+       "label": "DESCRIPTION",
+       "type": "text"
+      },
+      {
+       "label": "CODE",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "ADMINISTRATIVE USE ONLY",
+   "type": "group",
+   "children": [
+    {
+     "label": "AMOUNT OF LEAVE APPROVED",
+     "type": "number",
+     "at": "S1/T1/R35/C2"
+    },
+    {
+     "label": "LEAVE BALANCE REMAINING",
+     "type": "number",
+     "at": "S1/T1/R35/C3"
+    },
+    {
+     "label": "UPDATED BY",
+     "type": "text",
+     "at": "S1/T1/R35/C4"
+    }
+   ]
+  }
+ ]
+}

@@ -8,23 +8,23 @@ from pathlib import Path
 import openpyxl
 from openpyxl.utils.cell import get_column_letter, range_boundaries
 
-from ..ir import Cell, Document, Table
+from ..ir import Cell, Document, Sheet, Table
 from . import pdf_symbols
 
 
 def parse_xlsx(path: Path) -> Document:
     wb_val = openpyxl.load_workbook(str(path), data_only=True)
     wb_fx = openpyxl.load_workbook(str(path), data_only=False)
-    blocks: list[Table] = []
+    sheets: list[Sheet] = []
     warnings: list[str] = []
     for ws in wb_val.worksheets:
         if ws.sheet_state != "visible":
             continue
         ws_fx = wb_fx[ws.title]
-        table = _parse_sheet(ws, ws_fx, index=len(blocks), warnings=warnings)
+        table = _parse_sheet(ws, ws_fx, warnings=warnings)
         if table is not None:
-            blocks.append(table)
-    return Document(source_format="xlsx", blocks=blocks, warnings=warnings)
+            sheets.append(Sheet(name=ws.title, children=[table]))
+    return Document(source_format="xlsx", children=sheets, warnings=warnings)
 
 
 # ---------------------------------------------------------------- 範圍
@@ -61,6 +61,67 @@ def _border_sides(cell) -> int:
     if b is None:
         return 0
     return sum(1 for side in (b.left, b.right, b.top, b.bottom) if side is not None and side.style)
+
+
+def _side(cell, name: str) -> bool:
+    b = cell.border
+    s = getattr(b, name, None) if b is not None else None
+    return s is not None and bool(s.style)
+
+
+def _is_empty(ws, ws_fx, r: int, c: int) -> bool:
+    v = ws.cell(row=r, column=c).value
+    fx = ws_fx.cell(row=r, column=c).value if ws_fx is not None else None
+    return (v is None or str(v).strip() == "") and fx in (None, "")
+
+
+def _visual_merges(ws, ws_fx, merged_origin: dict, min_r: int, max_r: int, min_c: int, max_c: int
+                   ) -> list[tuple[int, int, int]]:
+    """框線圍成一個框、但沒有合併的連續格子（同一列）→ [(列, 起欄, 迄欄)]。
+    條件：第一格有左框線、最後一格有右框線、中間的格線都沒有框線，上下框線一致，後面的格子都是空的。
+    例如 smartsheet 的「SUBMITTED BY」格：B 欄寬 45、C 欄寬 3.8，B2 與 C2 之間沒有框線，畫面上是同一格。"""
+    out = []
+    for r in range(min_r, max_r + 1):
+        c = min_c
+        while c <= max_c:
+            a = ws.cell(row=r, column=c)
+            if (r, c) in merged_origin or not _side(a, "left") or _side(a, "right"):
+                c += 1
+                continue
+            end = c
+            while end + 1 <= max_c:
+                b = ws.cell(row=r, column=end + 1)
+                if ((r, end + 1) in merged_origin or _side(b, "left") or not _is_empty(ws, ws_fx, r, end + 1)
+                        or _side(b, "top") != _side(a, "top") or _side(b, "bottom") != _side(a, "bottom")):
+                    break
+                end += 1
+                if _side(b, "right"):
+                    break
+            if end > c and _side(ws.cell(row=r, column=end), "right"):
+                out.append((r, c, end))
+                c = end + 1
+            else:
+                c += 1
+    return out
+
+
+DEFAULT_COL_WIDTH = 8.43     # Excel 未設定欄寬時的預設值
+
+
+def _col_width(ws, c: int) -> float:
+    d = ws.column_dimensions.get(get_column_letter(c))
+    if d is not None and d.width:
+        return float(d.width)
+    w = ws.sheet_format.defaultColWidth if ws.sheet_format is not None else None
+    return float(w) if w else DEFAULT_COL_WIDTH
+
+
+def _box_borders(ws, r: int, c: int, rowspan: int, colspan: int) -> str:
+    """合併範圍外框有框線的邊（L、R、T、B）：該邊每一格都有框線才算。"""
+    rows, cols = range(r, r + rowspan), range(c, c + colspan)
+    sides = (("L", "left", [(rr, c) for rr in rows]), ("R", "right", [(rr, c + colspan - 1) for rr in rows]),
+             ("T", "top", [(r, cc) for cc in cols]), ("B", "bottom", [(r + rowspan - 1, cc) for cc in cols]))
+    return "".join(k for k, name, pos in sides if all(_side(ws.cell(row=rr, column=cc), name) for rr, cc in pos))
 
 
 def _has_content(ws, r: int, c: int, merged_origin: dict, ws_fx=None) -> bool:
@@ -163,7 +224,10 @@ def cell_value_text(value, number_format: str | None) -> str:
 
 # ---------------------------------------------------------------- 工作表
 
-def _parse_sheet(ws, ws_fx, index: int, warnings: list[str]) -> Table | None:
+VISUAL_MERGE = True
+
+
+def _parse_sheet(ws, ws_fx, warnings: list[str]) -> Table | None:
     merged: dict[tuple[int, int], tuple[int, int, int, int]] = {}   # 左上角 → (min_col, min_row, max_col, max_row)
     merged_origin: dict[tuple[int, int], tuple[int, int]] = {}
     for rng in ws.merged_cells.ranges:
@@ -197,6 +261,12 @@ def _parse_sheet(ws, ws_fx, index: int, warnings: list[str]) -> Table | None:
             max_c -= 1
         if min_c > max_c:
             return None
+
+    if VISUAL_MERGE:
+        for r, c0, c1 in _visual_merges(ws, ws_fx, merged_origin, min_r, max_r, min_c, max_c):
+            merged[(r, c0)] = (c0, r, c1, r)
+            for c in range(c0, c1 + 1):
+                merged_origin[(r, c)] = (r, c0)
 
     cells: list[Cell] = []
     for r in range(min_r, max_r + 1):
@@ -232,6 +302,7 @@ def _parse_sheet(ws, ws_fx, index: int, warnings: list[str]) -> Table | None:
                 text = "_" * len(text)
             text = text.replace("\r\n", "\n").replace("\r", "\n")
             cells.append(Cell(row=r - min_r, col=c - min_c, rowspan=rowspan, colspan=colspan,
-                              text=text, paragraphs=text.split("\n")))
-    return Table(index=index, n_rows=max_r - min_r + 1, n_cols=max_c - min_c + 1,
+                              text=text, width=sum(_col_width(ws, k) for k in range(c, c + colspan)),
+                              borders=_box_borders(ws, r, c, rowspan, colspan)))
+    return Table(n_rows=max_r - min_r + 1, n_cols=max_c - min_c + 1,
                  cells=cells, sheet_name=ws.title)

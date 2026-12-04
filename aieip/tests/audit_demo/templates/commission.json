@@ -1,0 +1,86 @@
+{
+  "form_type": "佣金申請",
+  "version": "demo-2026-11-11",
+  "note": "示範用欄位定義檔：模擬組員擷取空白表單後存下來的結果。正式版由組員的欄位偵測產生。",
+  "fields": [
+    {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text"
+    },
+    {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "options": [
+        "事前",
+        "事後"
+      ]
+    },
+    {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text"
+    },
+    {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text"
+    },
+    {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text"
+    },
+    {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text"
+    },
+    {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number"
+    },
+    {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number"
+    },
+    {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number"
+    },
+    {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text"
+    },
+    {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number"
+    },
+    {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text"
+    },
+    {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text"
+    },
+    {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date"
+    },
+    {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text"
+    }
+  ]
+}

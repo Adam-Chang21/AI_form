@@ -1,0 +1,340 @@
+{
+ "template": "101form-教育訓練課後意見調查表.docx",
+ "source": "template/collected/101form/管理營運/教育訓練課後意見調查表.docx",
+ "description": "教育訓練課後意見調查表（101form）。評分矩陣：左側直向的大項（課程規劃、講師授課…）× 題目，每題有評分（量表「優良 ⟷ 差」）與建議事項兩格；最後「我有話要說」。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "二維表格：列標籤是群組、欄標題是欄位；列標題有好幾格時，前面的格是上層群組"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.88,
+   "recall": 0.45
+  }
+ },
+ "fields": [
+  {
+   "label": "申請人",
+   "type": "text",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C4",
+   "required": true
+  },
+  {
+   "label": "課程規劃",
+   "type": "group",
+   "children": [
+    {
+     "label": "課程設計切合需求",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R5/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R5/C5"
+      }
+     ]
+    },
+    {
+     "label": "理論與實務並重",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R6/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R6/C5"
+      }
+     ]
+    },
+    {
+     "label": "具實際運用價值",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R7/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R7/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "講師授課",
+   "type": "group",
+   "children": [
+    {
+     "label": "表達及授課技巧",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R8/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R8/C5"
+      }
+     ]
+    },
+    {
+     "label": "授課內容專業程度",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R9/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R9/C5"
+      }
+     ]
+    },
+    {
+     "label": "互動方式",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R10/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R10/C5"
+      }
+     ]
+    },
+    {
+     "label": "時間控制",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R11/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R11/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "自我評量",
+   "type": "group",
+   "children": [
+    {
+     "label": "認真上課程度",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R12/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R12/C5"
+      }
+     ]
+    },
+    {
+     "label": "參與程度(參與討論、經驗分享)",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R13/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R13/C5"
+      }
+     ]
+    },
+    {
+     "label": "認為對目前工作有幫助",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R14/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R14/C5"
+      }
+     ]
+    },
+    {
+     "label": "認為對個人知識或技術有提升",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R15/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R15/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "教學環境",
+   "type": "group",
+   "children": [
+    {
+     "label": "課程時間安排",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R16/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R16/C5"
+      }
+     ]
+    },
+    {
+     "label": "場地安排佈置",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R17/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R17/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "受訓心得",
+   "type": "group",
+   "children": [
+    {
+     "label": "課程獲益最多的是哪些部份？",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R18/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R18/C5"
+      }
+     ]
+    },
+    {
+     "label": "課程有哪些可以直接應用於目前工作上？",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R19/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R19/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "需求建議",
+   "type": "group",
+   "children": [
+    {
+     "label": "期望後續安排哪方面的課程？",
+     "type": "group",
+     "children": [
+      {
+       "label": "評分",
+       "type": "text",
+       "at": "T1/R20/C3"
+      },
+      {
+       "label": "建議事項",
+       "type": "text",
+       "at": "T1/R20/C5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "其他建議",
+   "type": "group",
+   "children": [
+    {
+     "label": "我有話要說",
+     "type": "text",
+     "at": "T1/R21/C3"
+    }
+   ]
+  }
+ ]
+}

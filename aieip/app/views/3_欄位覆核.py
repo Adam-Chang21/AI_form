@@ -1,18 +1,37 @@
-"""頁面：欄位覆核（規格第 7 節）。左側範本預覽，右側欄位編輯表格；可手動新增、儲存或放棄。"""
+"""頁面：欄位覆核（規格第 7 節）。左側範本預覽；右側左邊是欄位樹、右邊編輯選取的節點；可新增、搬移、刪除、儲存或放棄。"""
 from __future__ import annotations
 
 import streamlit as st
 
 from aieip.app.common import (
-    CHILD_COLUMNS, FORMAT_LABELS, PAGE_LIST, PAGE_UPLOAD, TYPE_LABELS, TYPE_FROM_LABEL, apply_children_df,
-    apply_df, children_to_df, fields_to_df, manual_field, next_field_id, schema_from_draft, uncertain_ids,
+    FORMAT_FROM_LABEL,
+    FORMAT_LABELS,
+    PAGE_LIST,
+    PAGE_UPLOAD,
+    TOP,
+    TYPE_FROM_LABEL,
+    TYPE_LABELS,
+    add_node,
+    count_fields,
+    find,
+    move,
+    parent_choices,
+    remove,
+    schema_from_draft,
+    split_options,
+    uncertain_ids,
 )
-from aieip.app.preview import format_location, render_html, render_pdf_pages, scroll_box
+from aieip.app.preview import pdf_hotspots, render_html, render_pdf_pages, scroll_box
 from aieip.core import store
-from aieip.core.detect import infer_anchor, llm_hooks
-from aieip.core.ir import Document, Paragraph, Table
-from aieip.core.models import Location
-from aieip.core.schema import validate_schema
+from aieip.core.config import section
+from aieip.core.detect import infer_anchor
+from aieip.core.detect.locate import locate_label
+from aieip.core.ir import Document, describe_path
+from aieip.core.models import RULE_NAMES
+from aieip.core.schema import Field, enabled_only, path_text, validate_schema, walk
+
+DEBUG = bool(section("ui").get("debug", False))   # 除錯模式：顯示位置與偵測依據
+TREE_PREFIX = "tree_"          # 欄位樹節點按鈕的元件 key 前綴（預覽的滑鼠對應用，見 preview.HOVER_JS）
 
 draft: dict | None = st.session_state.get("draft")
 if draft is None:
@@ -26,238 +45,254 @@ if draft is None:
     st.stop()
 
 doc: Document = draft["doc"]
+fields: list[Field] = draft["fields"]
 is_pdf = doc.source_format == "pdf"
 
 st.title("🔍 欄位覆核")
 mode = "編輯" if draft["form_id"] else "新增"
-info = f"{mode}・原始檔：{draft['filename']}・偵測到 {len(draft['fields'])} 個欄位"
+info = f"{mode}・原始檔：{draft['filename']}・偵測到 {count_fields(fields)} 個欄位"
 if draft.get("elapsed") is not None:
     info += f"・解析＋偵測 {draft['elapsed']:.2f} 秒"
 st.caption(info)
 
-# 解析時的注意事項
-for w in doc.warnings:
+for w in doc.warnings:                       # 解析時的注意事項
     st.warning(w)
 for e in st.session_state.pop("save_errors", []):
     st.error(e)
 
 name = st.text_input("表單名稱", value=draft["name"], key=f"name_{draft['token']}")
 
-# 【LLM-H3】建議新增的欄位（本版為空）
-suggestions = llm_hooks.find_missing_fields(doc, [])
-if suggestions:
-    with st.expander(f"建議新增的欄位（{len(suggestions)}）", expanded=True):
-        for s in suggestions:
-            st.write(f"- {s.label}（{TYPE_LABELS.get(s.type, s.type)}）")
-
-# ---- 版面設定：預覽框大小可調 ----
-with st.expander("🖥️ 版面設定（預覽大小）", expanded=False):
-    v1, v2, v3 = st.columns(3)
+# ---- 版面設定 ----
+with st.expander("🖥️ 版面設定", expanded=False):
+    v1, v2 = st.columns(2)
     layout = v1.radio("排列方式", ["左右並排", "上下排列"], horizontal=True, key="pv_layout",
                       help="範本較寬（例如 Excel 欄位很多）時，建議改為上下排列")
-    ratio = v2.slider("預覽寬度（%）", 30, 75, 50, step=5, key="pv_ratio", disabled=layout != "左右並排")
-    pv_height = v3.slider("預覽最大高度（px）", 400, 2000, 900, step=50, key="pv_height")
+    ratio = v2.slider("預覽寬度（%）", 30, 70, 45, step=5, key="pv_ratio", disabled=layout != "左右並排")
 
-if layout == "左右並排":
-    left, right = st.columns([ratio, 100 - ratio], gap="medium")
+# 欄位樹的層級：每一層往右縮排，左邊加一條該層顏色的直線（每個節點包在 key 為 lvl{層}_{id} 的容器裡）
+LEVEL_COLORS = ["#4c78a8", "#54a24b", "#b279a2", "#f58518", "#72b7b2", "#9d755d"]
+TREE_LEVEL_CSS = "\n".join(
+    f'.st-key-tree_box [class*="st-key-lvl{d}_"] {{ margin-left: {d * 1.1:.1f}rem; '
+    f'border-left: 3px solid {LEVEL_COLORS[(d - 1) % len(LEVEL_COLORS)]}; padding-left: .2rem; }}'
+    for d in range(1, 13))
+
+side = layout == "左右並排"
+PANEL_H = "calc(100vh - 12rem)" if side else "calc(60vh)"
+st.html(f"""<style>
+[data-testid="stMainBlockContainer"] {{ padding: 3.5rem 1.5rem 1rem 1.5rem; max-width: none; }}
+.st-key-tree_box {{ height: {PANEL_H}; overflow: auto; flex: 0 0 auto !important; }}
+.st-key-tree_box [data-testid="stHorizontalBlock"], .st-key-tree_box .stHorizontalBlock {{ gap: 0 !important; }}
+.st-key-tree_box button {{ min-height: 1.8rem; padding: 0 .3rem; justify-content: flex-start; text-align: left; }}
+.st-key-tree_box button p {{ white-space: pre; }}
+.st-key-tree_box button > div {{ justify-content: flex-start; }}
+.st-key-tree_box {{ gap: 0; }}
+{TREE_LEVEL_CSS}
+[data-testid="stColumn"]:has(.st-key-preview_panel) {{ position: sticky; top: 3.75rem; align-self: flex-start; }}
+</style>""")
+
+if side:
+    left, right = st.columns([ratio, 100 - ratio], gap="small")
 else:
-    left, right = st.container(), st.container()   # 依建立順序：預覽在上、欄位在下
+    left, right = st.container(), st.container()
 
-# ================================================================ 右側：欄位編輯表格
+ver = draft["ver"]
+
+
+def _rerun(structure_changed: bool = True) -> None:
+    if structure_changed:
+        draft["ver"] += 1
+    st.rerun()
+
+
+def _node_label(f: Field, unc: set[str]) -> str:
+    """縮排由外層容器的 CSS 處理（TREE_LEVEL_CSS）；有子節點的用粗體，並標出底下有幾項。"""
+    fold = ("▸ " if f.id in draft["collapsed"] else "▾ ") if f.children else "　"
+    text = f.label or "（無標籤）"
+    if len(text) > 40:
+        text = text[:39] + "…"
+    kind = TYPE_LABELS.get(f.type, f.type)
+    if f.children:
+        kind += f"・{len(f.children)} 項"
+    mark = "🟠" if f.id in unc else ""
+    if not f.enabled:
+        return f"{fold}:gray[~~{text}~~　{kind}・停用]"
+    return f"{fold}{f'**{text}**' if f.children else text}{mark}　:gray[{kind}]"
+
+
+# ================================================================ 右側：欄位樹＋選取節點的編輯區
 with right:
-    st.subheader("欄位")
-    base_key = f"base_df_{draft['editor_ver']}"
-    if base_key not in draft:
-        draft[base_key] = fields_to_df(draft)
-    edited = st.data_editor(
-        draft[base_key],
-        key=f"editor_{draft['token']}_{draft['editor_ver']}",
-        hide_index=True,
-        num_rows="fixed",
-        height=36 * (len(draft[base_key]) + 1) + 3,      # 全部列都顯示，不在表格內捲動
-        column_config={
-            "編號": st.column_config.TextColumn(disabled=True, width="small"),
-            "啟用": st.column_config.CheckboxColumn(help="取消勾選代表誤判，儲存時不納入", width="small"),
-            "標籤": st.column_config.TextColumn(required=True),
-            "型別": st.column_config.SelectboxColumn(options=list(TYPE_LABELS.values()), required=True,
-                                                   width="small"),
-            "格式": st.column_config.SelectboxColumn(options=list(FORMAT_LABELS.values()), required=True,
-                                                   width="small"),
-            "選項": st.column_config.TextColumn(help="以頓號或逗號分隔；僅選項型別使用"),
-            "多選": st.column_config.CheckboxColumn(help="僅選項型別使用", width="small"),
-            "必填": st.column_config.CheckboxColumn(width="small"),
-            "位置": st.column_config.TextColumn(disabled=True),
-            "偵測依據": st.column_config.TextColumn(disabled=True),
-            "備註": st.column_config.TextColumn(disabled=True),
-        },
-    )
-    apply_df(draft, edited)
-    st.caption("🟠 型別不確定的欄位：請確認型別。取消「啟用」代表誤判，儲存時不納入。")
+    tree_col, edit_col = st.columns([5, 6], gap="small")
+    unc = uncertain_ids(fields)
 
-    # ---- 明細表子欄位 ----
-    details = [f for f in draft["fields"] if f.type == "detail_table"]
-    if details:
-        st.markdown("**明細表子欄位**")
-        detail_by_id = {f.id: f for f in details}
-        pick_id = st.selectbox("選擇明細表", list(detail_by_id),
-                               format_func=lambda i: f"{i}　{detail_by_id[i].label}",
-                               key=f"detail_pick_{draft['token']}_{draft['editor_ver']}")
-        pick = detail_by_id[pick_id]
-        ckey = f"child_df_{pick.id}_{draft['editor_ver']}"
-        if ckey not in draft:
-            draft[ckey] = children_to_df(pick)
-        child_edited = st.data_editor(
-            draft[ckey], key=f"child_editor_{draft['token']}_{pick.id}_{draft['editor_ver']}", hide_index=True,
-            num_rows="dynamic",
-            column_config={
-                "編號": st.column_config.TextColumn(disabled=True),
-                "標籤": st.column_config.TextColumn(required=True),
-                "型別": st.column_config.SelectboxColumn(
-                    options=[v for k, v in TYPE_LABELS.items() if k != "detail_table"], default="文字"),
-                "格式": st.column_config.SelectboxColumn(options=list(FORMAT_LABELS.values()), default="無"),
-                "必填": st.column_config.CheckboxColumn(default=False),
-            },
-        )
-        apply_children_df(pick, child_edited[CHILD_COLUMNS])
-        if pick.blank_rows:
-            st.caption(f"範本中的空白列數：{pick.blank_rows}")
+    # ---- 欄位樹 ----
+    with tree_col:
+        st.markdown("**欄位樹**　<small>點選節點編輯；滑鼠移到預覽中的欄位會標示對應的節點</small>",
+                    unsafe_allow_html=True)
+        with st.container(key="tree_box"):
+            hidden: set[str] = set()
+            for f, anc in walk(fields):
+                if any(a.id in draft["collapsed"] or a.id in hidden for a in anc):
+                    hidden.add(f.id)
+                    continue
+                if st.container(key=f"lvl{len(anc)}_{f.id}").button(
+                        _node_label(f, unc), key=f"{TREE_PREFIX}{f.id}", width="stretch",
+                        type="primary" if f.id == draft["selected"] else "tertiary"):
+                    if f.id == draft["selected"] and f.children:        # 再點一次：展開／收合
+                        draft["collapsed"] ^= {f.id}
+                    draft["selected"] = f.id
+                    st.rerun()
+        t1 = t2 = st.container(horizontal=True)
+        if t1.button("全部展開", width="stretch"):
+            draft["collapsed"] = set()
+            st.rerun()
+        if t2.button("全部收合", width="stretch"):
+            draft["collapsed"] = {f.id for f, _ in walk(fields) if f.children}
+            st.rerun()
+        st.caption("縮排與左邊的色線表示層級，粗體是底下還有欄位的節點。🟠 型別不確定。刪除線＝停用（儲存時不納入）。再點一次已選取的節點可展開／收合。")
 
-    # ---- 手動新增欄位 ----
-    highlight = None
-    with st.expander("➕ 新增欄位", expanded=False):
-        c1, c2 = st.columns([3, 2])
-        new_label = c1.text_input("標籤", key="new_label")
-        new_type_label = c2.selectbox("型別", [v for k, v in TYPE_LABELS.items() if k != "detail_table"],
-                                      key="new_type")
-        tables = [(i, b) for i, b in enumerate(doc.blocks) if isinstance(b, Table)]
-        paras = [(i, b) for i, b in enumerate(doc.blocks) if isinstance(b, Paragraph)]
-        modes = []
-        if tables:
-            modes.append("表格儲存格")
-        if paras:
-            modes.append("段落")
-        if is_pdf:
-            modes.append("頁面區域（PDF）")
-        new_loc: Location | None = None
-        loc_error = None
-        if not modes:
-            st.info("範本中沒有可選擇的位置。")
+    # ---- 選取節點的編輯區 ----
+    with edit_col:
+        hit = find(fields, draft["selected"])
+        if hit is None:
+            st.info("請從左邊的欄位樹選擇一個節點。")
+            if st.button("➕ 新增欄位"):
+                draft["selected"] = add_node(fields, None, False).id
+                _rerun()
         else:
-            how = st.radio("位置", modes, horizontal=True, key="new_mode")
-            if how == "表格儲存格":
-                table_by_block = dict(tables)
+            node, anc = hit
+            k = f"{node.id}_{ver}"
+            st.markdown(f"**{path_text(anc, node)}**")
+            node.enabled = st.toggle("啟用", value=node.enabled, key=f"en_{k}",
+                                     help="關閉代表誤判；儲存時不納入（連同底下的節點）")
+            node.label = st.text_input("標籤", value=node.label, key=f"lb_{k}",
+                                       help="範本上的原文").strip()
+            types = list(TYPE_LABELS.values())
+            new_type = TYPE_FROM_LABEL[st.selectbox("型別", types, index=types.index(TYPE_LABELS[node.type]),
+                                                    key=f"ty_{k}")]
+            if new_type != node.type:
+                node.type = new_type
+            if not node.is_group:
+                fmts = list(FORMAT_LABELS.values())
+                node.format_hint = FORMAT_FROM_LABEL[st.selectbox(
+                    "格式", fmts, index=fmts.index(FORMAT_LABELS.get(node.format_hint, "無")), key=f"fm_{k}")]
+                if node.type == "choice":
+                    node.options = split_options(st.text_input("選項", value="、".join(node.options),
+                                                               key=f"op_{k}", help="以頓號或逗號分隔"))
+                    node.multiple = st.checkbox("可複選", value=node.multiple, key=f"mu_{k}")
+                else:
+                    node.options, node.multiple = [], False
+                node.required = st.checkbox("必填", value=node.required, key=f"rq_{k}")
+            else:
+                node.format_hint, node.options, node.multiple, node.required = None, [], False, False
 
-                def _tname(i):
-                    b = table_by_block[i]
-                    s = f"T{doc.table_number(i)}"
-                    if b.sheet_name:
-                        s += f"（{b.sheet_name}）"
-                    if b.page is not None:
-                        s += f"（第 {b.page + 1} 頁）"
-                    return s
-                t1, t2, t3 = st.columns(3)
-                bi = t1.selectbox("表格", list(table_by_block), format_func=_tname, key="new_table")
-                tb = table_by_block[bi]
-                r = t2.selectbox("列", list(range(1, tb.n_rows + 1)), key=f"new_row_{bi}")
-                c = t3.selectbox("欄", list(range(1, tb.n_cols + 1)), key=f"new_col_{bi}")
-                cell = tb.cell_at(r - 1, c - 1)
-                if cell is None:
-                    loc_error = "這個位置沒有儲存格"
+            # 手動新增的欄位（規則漏偵測）：依標籤在範本上找到原文，自動推算填寫位置
+            if node.detected_by == "manual" and not node.is_group and node.type != "detail_table":
+                parent = anc[-1] if anc else None
+                near = (parent.location.node if parent and parent.location else None) or \
+                    (parent.label_node if parent else None)
+                hits = locate_label(doc, node.label, node.type, near)
+                if not hits:
+                    node.location = None
+                    st.warning(f"範本上找不到「{node.label}」。標籤要和範本上印的文字相同，系統才能找到填寫的位置。")
                 else:
-                    new_loc = Location(block=bi, row=cell.row, col=cell.col, page=tb.page, bbox=cell.bbox)
-                    if (cell.row, cell.col) != (r - 1, c - 1):
-                        st.caption(f"此格屬於合併儲存格，位置為 {format_location(doc, new_loc)}")
-                    if cell.text.strip():
-                        st.caption(f"儲存格內容：{cell.text[:40]}")
-            elif how == "段落":
-                para_by_block = dict(paras)
-                bi = st.selectbox(
-                    "段落", list(para_by_block),
-                    format_func=lambda i: (f"段落 {doc.paragraph_number(i)}"
-                                           + (f"（第 {para_by_block[i].page + 1} 頁）"
-                                              if para_by_block[i].page is not None else "")
-                                           + f"：{para_by_block[i].text[:30]}"),
-                    key="new_para")
-                pb = para_by_block[bi]
-                new_loc = Location(block=bi, page=pb.page, bbox=pb.bbox)
-            else:
-                w_h = doc.page_sizes
-                pno = st.selectbox("頁碼", list(range(len(w_h))), format_func=lambda p: f"第 {p + 1} 頁",
-                                   key="new_page")
-                pw, ph = w_h[pno]
-                st.caption(f"座標單位為 point，原點在頁面左上角；頁面大小 {pw:.0f} × {ph:.0f}。預覽中以紅框顯示。")
-                q1, q2, q3, q4 = st.columns(4)
-                x0 = q1.number_input("左 x0", 0.0, float(pw), 72.0, step=5.0, key="new_x0")
-                top = q2.number_input("上 top", 0.0, float(ph), 72.0, step=5.0, key="new_top")
-                x1 = q3.number_input("右 x1", 0.0, float(pw), min(272.0, float(pw)), step=5.0, key="new_x1")
-                bottom = q4.number_input("下 bottom", 0.0, float(ph), 92.0, step=5.0, key="new_bottom")
-                if x1 <= x0 or bottom <= top:
-                    loc_error = "右邊界需大於左邊界、下邊界需大於上邊界"
+                    pick = 0
+                    if len(hits) > 1:
+                        pick = st.selectbox(f"範本上有 {len(hits)} 處「{node.label}」，請選擇是哪一處",
+                                            range(len(hits)), format_func=lambda i: hits[i].context,
+                                            key=f"hit_{k}_{node.label}_{node.type}")
+                    else:
+                        st.caption(f"已在範本上找到：{hits[0].context}")
+                    node.location = hits[pick].location
+                    node.anchor = infer_anchor(doc, node.location)
+
+            # 上層（搬移）
+            choices = parent_choices(fields, node.id)
+            cur = anc[-1].id if anc else TOP
+            keys = list(choices)
+            new_parent = st.selectbox("上層", keys, index=keys.index(cur), format_func=lambda i: choices[i],
+                                      key=f"pa_{k}", help="改變上層就會把這個節點（連同底下的節點）搬過去")
+            if new_parent != cur and move(fields, node.id, new_parent):
+                _rerun()
+
+            # 位置與偵測依據：只在除錯模式顯示（config.toml 的 [ui] debug）
+            if DEBUG:
+                loc = node.location
+                if loc is not None and loc.node:
+                    where = describe_path(loc.node)
+                elif loc is not None and loc.bbox is not None:
+                    x0, top, x1, bottom = loc.bbox
+                    where = f"第 {(loc.page or 0) + 1} 頁 區域 ({x0:.0f}, {top:.0f})–({x1:.0f}, {bottom:.0f})"
                 else:
-                    new_loc = Location(page=pno, bbox=(x0, top, x1, bottom))
-                    highlight = (pno, (x0, top, x1, bottom))
-        if loc_error:
-            st.warning(loc_error)
-        if new_loc is not None:
-            anchor = infer_anchor(doc, new_loc)
-            st.caption(f"位置：{format_location(doc, new_loc)}　｜　自動推算的錨點標籤："
-                       f"{anchor.label_text if anchor else '（無）'}")
-        if st.button("加入欄位", disabled=new_loc is None):
-            if not new_label.strip():
-                st.warning("請輸入標籤")
-            else:
-                fid = next_field_id(draft["fields"])
-                f = manual_field(fid, new_label, TYPE_FROM_LABEL[new_type_label], new_loc, infer_anchor(doc, new_loc))
-                draft["fields"].append(f)
-                draft["enabled"][fid] = True
-                draft["editor_ver"] += 1
-                for k in ("new_label",):
-                    st.session_state.pop(k, None)
+                    where = "（未指定）"
+                st.caption(f"位置：{where}　｜　偵測依據：{RULE_NAMES.get(node.detected_by, node.detected_by)}")
+            if node.note:
+                st.caption(f"備註：{node.note}")
+            if node.type == "detail_table" and node.blank_rows:
+                st.caption(f"範本中的空白列數：{node.blank_rows}")
+
+            # ---- 新增／刪除 ----
+            b1 = b2 = b3 = st.container(horizontal=True)
+            if b1.button("➕ 子節點", help="在這個節點底下新增一個欄位"):
+                draft["selected"] = add_node(fields, node.id, True).id
+                draft["collapsed"].discard(node.id)
+                _rerun()
+            if b2.button("➕ 同層節點", help="在這個節點之後新增一個欄位"):
+                draft["selected"] = add_node(fields, node.id, False).id
+                _rerun()
+            if b3.button("🗑️ 刪除", help="刪除這個節點（連同底下的節點）"):
+                parent = remove(fields, node.id)
+                draft["selected"] = parent.id if parent else (fields[0].id if fields else None)
+                _rerun()
+
+        # ---- 儲存／放棄 ----
+        st.divider()
+        s1 = s2 = st.container(horizontal=True)
+        if s1.button("💾 儲存", type="primary"):
+            schema = schema_from_draft(draft, name)
+            errors = validate_schema(schema, doc, store.existing_names(exclude_id=draft["form_id"]))
+            if errors:
+                st.session_state["save_errors"] = errors
                 st.rerun()
-
-    # ---- 儲存／放棄 ----
-    st.divider()
-    s1 = s2 = st.container(horizontal=True)
-    if s1.button("💾 儲存", type="primary"):
-        schema = schema_from_draft(draft, name)
-        errors = validate_schema(schema, doc, store.existing_names(exclude_id=draft["form_id"]))
-        if errors:
-            st.session_state["save_errors"] = errors
-            st.rerun()
-        try:
-            store.save_form_type(schema.name, draft["source"], schema, form_id=draft["form_id"])
-        except store.DuplicateNameError as e:
-            st.session_state["save_errors"] = [str(e)]
-            st.rerun()
-        st.session_state.pop("draft", None)
-        st.session_state["flash"] = f"已儲存「{schema.name}」（{len(schema.fields)} 個欄位）"
-        st.switch_page(PAGE_LIST)
-    if s2.button("放棄"):
-        st.session_state.pop("draft", None)
-        st.session_state["flash"] = "已放棄，未寫入任何資料"
-        st.switch_page(PAGE_LIST)
+            try:
+                store.save_form_type(schema.name, draft["source"], schema, form_id=draft["form_id"])
+            except store.DuplicateNameError as e:
+                st.session_state["save_errors"] = [str(e)]
+                st.rerun()
+            st.session_state.pop("draft", None)
+            st.session_state["flash"] = f"已儲存「{schema.name}」（{count_fields(schema.fields)} 個欄位）"
+            st.switch_page(PAGE_LIST)
+        if s2.button("放棄"):
+            st.session_state.pop("draft", None)
+            st.session_state["flash"] = "已放棄，未寫入任何資料"
+            st.switch_page(PAGE_LIST)
 
 # ================================================================ 左側：範本預覽
-with left:
-    st.subheader("範本預覽")
-    enabled_fields = [f for f in draft["fields"] if draft["enabled"].get(f.id, True)]
-    unc = uncertain_ids(enabled_fields)
+with left, st.container(key="preview_panel"):
+    shown = enabled_only(fields)
+    unc_shown = uncertain_ids(shown)
+    g1, g2, g3 = st.columns([2, 2, 3], vertical_alignment="center")
+    g1.markdown("**範本預覽**")
     if is_pdf:
-        g1, g2 = st.columns([1, 1])
-        show_grid = g1.toggle("顯示重建出的表格格線", value=False,
+        show_grid = g2.toggle("表格格線", value=False,
                               help="藍線為系統重建的表格格線，可判斷問題出在表格重建還是欄位判斷")
-        zoom = g2.slider("縮放（%）", 50, 300, 100, step=10, key="pv_zoom",
-                         help="100% 為符合預覽框寬度；放大後可在框內上下左右捲動")
-        images = render_pdf_pages(doc, enabled_fields, draft["source"], unc, show_grid, highlight,
+        zoom = g3.slider("縮放（%）", 50, 300, 100, step=10, key="pv_zoom", label_visibility="collapsed",
+                         help="縮放：100% 為符合預覽框寬度；放大後可在框內上下左右捲動")
+        images = render_pdf_pages(doc, shown, draft["source"], unc_shown, show_grid, None,
                                   resolution=150 if zoom > 100 else None)
+        page = 1
+        if len(images) > 1:
+            page = st.select_slider("頁面", options=list(range(1, len(images) + 1)), value=1,
+                                    key="preview_page", label_visibility="collapsed")
         if images:
-            if len(images) > 1:
-                page = st.select_slider("頁面", options=list(range(1, len(images) + 1)), value=1,
-                                        key="preview_page")
-            else:
-                page = 1
-            st.html(scroll_box(images[page - 1], pv_height, zoom))
-        st.caption("🟩 已偵測欄位　🟧 型別不確定　🟥 新增欄位的框選範圍")
+            box_h = PANEL_H.replace("12rem", "14.5rem") if len(images) > 1 else PANEL_H
+            st.html(scroll_box(images[page - 1], box_h, zoom, hotspots=pdf_hotspots(doc, shown, page - 1),
+                               tree_prefix=TREE_PREFIX), unsafe_allow_javascript=True)
+        st.caption("🟩 已偵測　🟧 型別不確定。點預覽中的欄位可選取樹上的節點。")
     else:
-        st.html(scroll_box(render_html(doc, enabled_fields, unc), pv_height))
-        st.caption("儲存格左上角為座標（表格-列-欄），手動新增欄位時依此選擇位置。綠底：已偵測；橘底：型別不確定。")
+        fit = g2.toggle("符合寬度", value=True, key="pv_fit", help="把整張範本縮到預覽框的寬度")
+        zoom = g3.slider("縮放（%）", 50, 200, 100, step=10, key="pv_zoom_html", disabled=fit,
+                         label_visibility="collapsed", help="縮放（關閉「符合寬度」時使用）")
+        st.html(scroll_box(render_html(doc, shown, unc_shown), PANEL_H, zoom, fit=fit, tree_prefix=TREE_PREFIX),
+                unsafe_allow_javascript=True)
+        st.caption("綠底：已偵測；橘底：型別不確定。格子左上角是路徑（表格/列/欄）。點預覽中的欄位可選取樹上的節點。")
+

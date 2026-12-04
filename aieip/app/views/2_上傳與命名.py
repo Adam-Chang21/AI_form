@@ -8,6 +8,7 @@ import streamlit as st
 
 from aieip.app.common import PAGE_LIST, PAGE_REVIEW, draft_from_upload
 from aieip.core import store
+from aieip.core.llm import LLMUnavailableError
 from aieip.core.parsers import SUPPORTED, ParseError
 
 st.title("⬆️ 上傳與命名")
@@ -35,14 +36,42 @@ if start:
     for e in errors:
         st.error(e)
     if not errors:
-        with st.spinner("解析範本並偵測欄位中…"):
-            t0 = time.perf_counter()
+        # 錯誤要在狀態區塊結束後才顯示並 st.stop()：在區塊內呼叫 st.stop() 時，執行中的提示不會消失，看起來像卡住
+        failure = None
+        t0 = time.perf_counter()
+        with st.status("解析範本、偵測欄位並進行 AI 判斷中…", expanded=True) as status:
+            bar = st.progress(0.0, text="準備中")
+            info = st.empty()
+            # AI 判斷的第一題開始計時，用來估計剩餘時間（解析與規則偵測很快，不列入）
+            ai_start: list[float] = []
+
+            def show(text: str, done: int, total: int) -> None:
+                now = time.perf_counter()
+                if total <= 0:
+                    bar.progress(0.0, text=text)
+                else:
+                    if not ai_start:
+                        ai_start.append(now)
+                    bar.progress(min(done / total, 1.0), text=f"{text}（第 {min(done + 1, total)} / {total} 題）"
+                                 if done < total else f"{text}（共 {total} 題）")
+                line = f"已經過 {now - t0:.0f} 秒"
+                if total > 0 and 0 < done < total:
+                    per = (now - ai_start[0]) / done
+                    line += f"，平均每題 {per:.1f} 秒，預估還需要約 {per * (total - done):.0f} 秒"
+                info.caption(line)
+
             try:
-                draft = draft_from_upload(name.strip(), uploaded.name, uploaded.getvalue())
+                draft = draft_from_upload(name.strip(), uploaded.name, uploaded.getvalue(), progress=show)
             except ParseError as e:
-                st.error(str(e))
-                st.stop()
+                failure = str(e)
+            except LLMUnavailableError as e:
+                failure = f"AI 判斷無法完成，未建立欄位草稿。{e}"
             elapsed = time.perf_counter() - t0
+            status.update(label="解析失敗" if failure else f"解析完成，共花了 {elapsed:.0f} 秒",
+                          state="error" if failure else "complete")
+        if failure:
+            st.error(failure)
+            st.stop()
         draft["elapsed"] = elapsed
         st.session_state["draft"] = draft
         st.switch_page(PAGE_REVIEW)

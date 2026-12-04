@@ -1,0 +1,144 @@
+{
+ "template": "smartsheet-basic-rfq-template-12139_word.docx",
+ "source": "template/collected/smartsheet/ic-basic-rfq-template-12139_word.docx",
+ "description": "Basic RFQ（Smartsheet，Word）。段落標題＋表格：REQUESTOR、TO 為左標籤右填寫格（Name、MM/DD/YY 為示範文字）；各 PROJECT 項目為 1x1 空白表格；SERVICES REQUESTED 為 21 列「勾選格｜Service（示範文字）」清單，記為明細表（勾選欄沒有表頭，記為「勾選」）。已清除範例值：前三列勾選格的「X」。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "範本的示範文字（Name、MM/DD/YY、XXX-XXX-XXX-XXXX）就是填寫處，標籤為所屬的標籤；在句中時標籤為示範文字本身",
+  "表格前的段落標題是表格內欄位的上層；只有一格的表格以段落標題為標籤",
+  "文中方括號示範文字（[Company]）就是填寫處"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.26
+  }
+ },
+ "fields": [
+  {
+   "label": "COMPANY NAME",
+   "type": "text",
+   "at": "P2"
+  },
+  {
+   "label": "Company",
+   "type": "text",
+   "at": "P4"
+  },
+  {
+   "label": "REQUESTOR",
+   "type": "group",
+   "children": [
+    {
+     "label": "REQUESTING COMPANY",
+     "type": "text",
+     "at": "T1/R1/C2"
+    },
+    {
+     "label": "CONTACT NAME",
+     "type": "text",
+     "at": "T1/R2/C2"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "T1/R3/C2"
+    },
+    {
+     "label": "EMAIL",
+     "type": "text",
+     "at": "T1/R4/C2"
+    },
+    {
+     "label": "PHONE",
+     "type": "text",
+     "at": "T1/R5/C2"
+    },
+    {
+     "label": "FAX",
+     "type": "text",
+     "at": "T1/R6/C2"
+    },
+    {
+     "label": "RETURN COMPLETED QUOTE TO REQUESTOR NO LATER THAN",
+     "type": "date",
+     "at": "T1/R7/C2"
+    }
+   ]
+  },
+  {
+   "label": "TO",
+   "type": "group",
+   "children": [
+    {
+     "label": "VENDOR NAME",
+     "type": "text",
+     "at": "T2/R1/C2"
+    },
+    {
+     "label": "VENDOR EMAIL",
+     "type": "text",
+     "at": "T2/R2/C2"
+    },
+    {
+     "label": "VENDOR PHONE",
+     "type": "text",
+     "at": "T2/R3/C2"
+    }
+   ]
+  },
+  {
+   "label": "PROJECT DESCRIPTION",
+   "type": "text",
+   "at": "T3/R1/C1"
+  },
+  {
+   "label": "PROJECT GOALS AND OBJECTIVES",
+   "type": "text",
+   "at": "T4/R1/C1"
+  },
+  {
+   "label": "PROJECT BACKGROUND",
+   "type": "text",
+   "at": "T5/R1/C1"
+  },
+  {
+   "label": "PROJECT TIMELINE",
+   "type": "text",
+   "at": "T6/R1/C1"
+  },
+  {
+   "label": "PROJECT BUDGET",
+   "type": "text",
+   "at": "T7/R1/C1"
+  },
+  {
+   "label": "SERVICES REQUESTED",
+   "type": "detail_table",
+   "at": "T8/R1/C1",
+   "children": [
+    {
+     "label": "勾選",
+     "type": "checkbox"
+    },
+    {
+     "label": "Service",
+     "type": "text"
+    }
+   ]
+  },
+  {
+   "label": "OTHER",
+   "type": "text",
+   "at": "T9/R1/C1"
+  }
+ ]
+}

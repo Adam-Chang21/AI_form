@@ -1,0 +1,164 @@
+{
+ "template": "101form-離職面談單.docx",
+ "source": "template/collected/101form/人事薪酬/離職面談單.docx",
+ "description": "離職面談單（101form）。上半左標籤右填寫格；工作、薪資福利、管理三組各為「項目｜滿意度｜評語」表頭＋一列空白；最後「離開公司後未來規劃」標籤在上、整列留白在下。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.9
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "填寫人",
+   "type": "text",
+   "at": "T1/R3/C2",
+   "required": true
+  },
+  {
+   "label": "所屬部門",
+   "type": "text",
+   "at": "T1/R3/C4",
+   "required": true
+  },
+  {
+   "label": "離職人",
+   "type": "text",
+   "at": "T1/R4/C2",
+   "required": true
+  },
+  {
+   "label": "離職所屬部門",
+   "type": "text",
+   "at": "T1/R4/C4",
+   "required": true
+  },
+  {
+   "label": "離職職稱",
+   "type": "text",
+   "at": "T1/R5/C2",
+   "required": true
+  },
+  {
+   "label": "離職部門主管",
+   "type": "text",
+   "at": "T1/R5/C4",
+   "required": true
+  },
+  {
+   "label": "到職日期",
+   "type": "date",
+   "at": "T1/R6/C2",
+   "required": true
+  },
+  {
+   "label": "離職日期",
+   "type": "date",
+   "at": "T1/R6/C4",
+   "required": true
+  },
+  {
+   "label": "面談人",
+   "type": "text",
+   "at": "T1/R7/C2",
+   "required": true
+  },
+  {
+   "label": "面談日期",
+   "type": "date",
+   "at": "T1/R7/C4",
+   "required": true
+  },
+  {
+   "label": "離職原因",
+   "type": "text",
+   "at": "T1/R8/C2",
+   "required": true
+  },
+  {
+   "label": "工作",
+   "type": "group",
+   "children": [
+    {
+     "label": "工作",
+     "type": "text",
+     "at": "T1/R10/C1"
+    },
+    {
+     "label": "滿意度",
+     "type": "text",
+     "at": "T1/R10/C2"
+    },
+    {
+     "label": "評語",
+     "type": "text",
+     "at": "T1/R10/C4"
+    }
+   ]
+  },
+  {
+   "label": "薪資福利",
+   "type": "group",
+   "children": [
+    {
+     "label": "薪資福利",
+     "type": "text",
+     "at": "T1/R12/C1"
+    },
+    {
+     "label": "滿意度",
+     "type": "text",
+     "at": "T1/R12/C2"
+    },
+    {
+     "label": "評語",
+     "type": "text",
+     "at": "T1/R12/C4"
+    }
+   ]
+  },
+  {
+   "label": "管理",
+   "type": "group",
+   "children": [
+    {
+     "label": "管理",
+     "type": "text",
+     "at": "T1/R14/C1"
+    },
+    {
+     "label": "滿意度",
+     "type": "text",
+     "at": "T1/R14/C2"
+    },
+    {
+     "label": "評語",
+     "type": "text",
+     "at": "T1/R14/C4"
+    }
+   ]
+  },
+  {
+   "label": "離開公司後未來規劃",
+   "type": "text",
+   "at": "T1/R16/C1"
+  }
+ ]
+}

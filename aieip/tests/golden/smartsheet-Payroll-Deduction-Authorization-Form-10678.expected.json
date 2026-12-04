@@ -1,0 +1,218 @@
+{
+ "template": "smartsheet-Payroll-Deduction-Authorization-Form-10678.xlsx",
+ "source": "template/collected/smartsheet/IC-Payroll-Deduction-Authorization-Form-10678.xlsx",
+ "description": "Payroll Deduction Authorization（Smartsheet，Excel）。左上公司抬頭各行為示範文字；員工姓名分三格、下方為「( LAST NAME )」等說明（記為標籤）；其他欄位標籤在上；PAY FREQUENCY 選項在左、MARK ( X ) 欄打勾；帳戶金額表已印好帳戶名；授權段落的金額、公司名稱、日期填寫處下方有「( ENTER … )」說明（記為標籤）；會計專用欄。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "填寫格下方的括號說明（( LAST NAME )、( ENTER DATE )）是該格的標籤",
+  "範本的示範文字就是填寫處，標籤為示範文字本身",
+  "勾選格與選項文字分在不同格時，at 為各選項的勾選格"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.53,
+   "recall": 0.46
+  }
+ },
+ "fields": [
+  {
+   "label": "COMPANY NAME",
+   "type": "text",
+   "at": "S1/T1/R1/C1"
+  },
+  {
+   "label": "123 Main Street",
+   "type": "text",
+   "at": "S1/T1/R2/C1"
+  },
+  {
+   "label": "Suite 456",
+   "type": "text",
+   "at": "S1/T1/R3/C1"
+  },
+  {
+   "label": "City, State and Zip Code",
+   "type": "text",
+   "at": "S1/T1/R4/C1"
+  },
+  {
+   "label": "Phone, Email",
+   "type": "text",
+   "at": "S1/T1/R5/C1"
+  },
+  {
+   "label": "Website Address",
+   "type": "text",
+   "at": "S1/T1/R6/C1"
+  },
+  {
+   "label": "EMPLOYEE NAME",
+   "type": "group",
+   "children": [
+    {
+     "label": "( LAST NAME )",
+     "type": "text",
+     "at": "S1/T1/R10/C1"
+    },
+    {
+     "label": "( FIRST NAME )",
+     "type": "text",
+     "at": "S1/T1/R10/C2"
+    },
+    {
+     "label": "( MIDDLE INITIAL )",
+     "type": "text",
+     "at": "S1/T1/R10/C3"
+    }
+   ]
+  },
+  {
+   "label": "EMPLOYEE ID NUMBER",
+   "type": "text",
+   "at": "S1/T1/R10/C4"
+  },
+  {
+   "label": "SSN",
+   "type": "text",
+   "at": "S1/T1/R14/C1"
+  },
+  {
+   "label": "DATE OF BIRTH",
+   "type": "date",
+   "at": "S1/T1/R14/C2"
+  },
+  {
+   "label": "ACCOUNT NUMBER",
+   "type": "text",
+   "at": "S1/T1/R14/C3"
+  },
+  {
+   "label": "WORK PHONE",
+   "type": "text",
+   "at": "S1/T1/R17/C1"
+  },
+  {
+   "label": "PERSONAL PHONE",
+   "type": "text",
+   "at": "S1/T1/R17/C2"
+  },
+  {
+   "label": "EMPLOYER NAME",
+   "type": "text",
+   "at": "S1/T1/R17/C3"
+  },
+  {
+   "label": "PAY FREQUENCY",
+   "type": "choice",
+   "at": [
+    "S1/T1/R20/C2",
+    "S1/T1/R21/C2",
+    "S1/T1/R22/C2",
+    "S1/T1/R23/C2",
+    "S1/T1/R24/C2"
+   ],
+   "options": [
+    "WEEKLY",
+    "BI-WEEKLY",
+    "SEMI-MONTHLY",
+    "MONTHLY",
+    "OTHER"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "List amounts to allocate to the following accounts:",
+   "type": "group",
+   "children": [
+    {
+     "label": "(00)",
+     "type": "number",
+     "at": "S1/T1/R21/C4"
+    },
+    {
+     "label": "CHK",
+     "type": "number",
+     "at": "S1/T1/R22/C4"
+    },
+    {
+     "label": "LOANS",
+     "type": "number",
+     "at": "S1/T1/R23/C4"
+    },
+    {
+     "label": "OTHER",
+     "type": "number",
+     "at": "S1/T1/R24/C4"
+    }
+   ]
+  },
+  {
+   "label": "AUTHORIZATION",
+   "type": "group",
+   "children": [
+    {
+     "label": "( ENTER AMOUNT, ABOVE )",
+     "type": "number",
+     "at": [
+      "S1/T1/R27/C4",
+      "S1/T1/R28/C4"
+     ]
+    },
+    {
+     "label": "( ENTER COMPANY NAME )",
+     "type": "text",
+     "at": "S1/T1/R29/C3"
+    },
+    {
+     "label": "( ENTER DATE )",
+     "type": "date",
+     "at": "S1/T1/R31/C3"
+    },
+    {
+     "label": "EMPLOYEE NAME",
+     "type": "text",
+     "at": "S1/T1/R35/C1"
+    },
+    {
+     "label": "EMPLOYEE SIGNATURE",
+     "type": "text",
+     "at": "S1/T1/R35/C2"
+    },
+    {
+     "label": "DATE",
+     "type": "date",
+     "at": "S1/T1/R35/C4"
+    }
+   ]
+  },
+  {
+   "label": "FOR ACCOUNTING DEPARTMENT USE, ONLY",
+   "type": "group",
+   "children": [
+    {
+     "label": "DATE OF RECEIPT",
+     "type": "date",
+     "at": "S1/T1/R39/C2"
+    },
+    {
+     "label": "DATE OF UPDATE",
+     "type": "date",
+     "at": "S1/T1/R39/C3"
+    },
+    {
+     "label": "UPDATED BY",
+     "type": "text",
+     "at": "S1/T1/R39/C4"
+    }
+   ]
+  }
+ ]
+}

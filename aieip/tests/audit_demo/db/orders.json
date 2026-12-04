@@ -1,0 +1,50 @@
+[
+ {
+  "order_no": "E6A0301",
+  "customer": "永豐精密股份有限公司",
+  "machine_model": "AP-320A",
+  "price": 3200000
+ },
+ {
+  "order_no": "E6A0302",
+  "customer": "台中宏達機械有限公司",
+  "machine_model": "NP-3400",
+  "price": 4850000
+ },
+ {
+  "order_no": "E6A0303",
+  "customer": "越南 Minh An Co., Ltd.",
+  "machine_model": "TDZ-600AW-EM",
+  "price": 6200000
+ },
+ {
+  "order_no": "E6A0304",
+  "customer": "高雄鼎興工業股份有限公司",
+  "machine_model": "AP-320",
+  "price": 2750000
+ },
+ {
+  "order_no": "E6A0305",
+  "customer": "泰國 Siam Tooling Co., Ltd.",
+  "machine_model": "NP-3400",
+  "price": 5100000
+ },
+ {
+  "order_no": "E6A0306",
+  "customer": "新竹聯昇科技股份有限公司",
+  "machine_model": "AP-320A",
+  "price": 3350000
+ },
+ {
+  "order_no": "E6A0307",
+  "customer": "彰化金益五金行",
+  "machine_model": "AP-320",
+  "price": 2600000
+ },
+ {
+  "order_no": "E6A0308",
+  "customer": "桃園瑞峰自動化股份有限公司",
+  "machine_model": "TDZ-600AW-EM",
+  "price": 6450000
+ }
+]

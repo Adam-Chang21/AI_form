@@ -1,0 +1,208 @@
+{
+ "template": "nthu-個人領據酬勞用.docx",
+ "source": "template/collected/nthu/個人領據(酬勞用).docx",
+ "description": "國立清華大學個人領據（酬勞用）。整份在一個表格的第一格中，每段一行，中英對照標籤＋底線或 □ 選項。開頭「國___立___清___華___大___學」「領___據__RECEIPT」的底線是排版用的間隔，不是欄位；自提二代健保的費率 2.11 已印好。費用別有兩個沒有文字的「□ ＿＿」自填選項，記為費用別底下的填寫處。表格後一段有製表、計畫主持人/組長簽章。第二格為備註說明。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "行內底線沒有專用標籤時，標籤取所屬題目的標籤（例如費用別的自填選項、應稅／免扣繳）",
+  "標籤後的括號說明：短的照原文保留，長的填寫說明（超過 15 字）不寫進標籤"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.8,
+   "recall": 0.85
+  }
+ },
+ "fields": [
+  {
+   "label": "領  款  人 Received By",
+   "type": "text",
+   "at": "T1/R1/C1/P4"
+  },
+  {
+   "label": "所得格式代號",
+   "type": "text",
+   "at": "T1/R1/C1/P5"
+  },
+  {
+   "label": "費  用  別 Expense Type",
+   "type": "choice",
+   "at": "T1/R1/C1/P6",
+   "options": [
+    "演講費",
+    "稿費",
+    "碩博士班論文指導費",
+    "出席費",
+    "鐘點費",
+    "命題費",
+    "交通費",
+    "顧問費",
+    "獎勵金",
+    "工讀金",
+    "臨時工資"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "費  用  別 Expense Type",
+     "type": "text",
+     "at": "T1/R1/C1/P6"
+    },
+    {
+     "label": "費  用  別 Expense Type",
+     "type": "text",
+     "at": "T1/R1/C1/P8"
+    }
+   ]
+  },
+  {
+   "label": "應    領  Gross Paid",
+   "type": "number",
+   "at": "T1/R1/C1/P9"
+  },
+  {
+   "label": "所得稅額  Tax Withheld",
+   "type": "number",
+   "at": "T1/R1/C1/P10"
+  },
+  {
+   "label": "稅率",
+   "type": "number",
+   "at": "T1/R1/C1/P10"
+  },
+  {
+   "label": "所得稅額  Tax Withheld",
+   "type": "choice",
+   "at": "T1/R1/C1/P10",
+   "options": [
+    "應稅",
+    "免扣繳"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "自提勞保  Labor Insurance",
+   "type": "number",
+   "at": "T1/R1/C1/P11"
+  },
+  {
+   "label": "自提勞保  Labor Insurance",
+   "type": "choice",
+   "at": "T1/R1/C1/P11",
+   "options": [
+    "應提",
+    "免提"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "自提二代健保The 2nd Generation of NHI",
+   "type": "number",
+   "at": "T1/R1/C1/P12"
+  },
+  {
+   "label": "自提二代健保The 2nd Generation of NHI",
+   "type": "choice",
+   "at": "T1/R1/C1/P12",
+   "options": [
+    "應提",
+    "免提"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "實    領  Net Paid",
+   "type": "number",
+   "at": "T1/R1/C1/P13"
+  },
+  {
+   "label": "員工編號(學號)",
+   "type": "text",
+   "at": "T1/R1/C1/P14"
+  },
+  {
+   "label": "職稱",
+   "type": "text",
+   "at": "T1/R1/C1/P14"
+  },
+  {
+   "label": "簽名或蓋章 Signature/Seal",
+   "type": "text",
+   "at": "T1/R1/C1/P14"
+  },
+  {
+   "label": "二代健保補充保費公提",
+   "type": "number",
+   "at": "T1/R1/C1/P15"
+  },
+  {
+   "label": "大陸人士",
+   "type": "choice",
+   "at": "T1/R1/C1/P16",
+   "options": [
+    "是",
+    "否"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "外籍人士國籍 Nationality",
+   "type": "text",
+   "at": "T1/R1/C1/P16"
+  },
+  {
+   "label": "無員工編號及學號者請提供下列資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "戶籍地址（外籍人士填現住地）Residence  Address",
+     "type": "text",
+     "at": "T1/R1/C1/P18"
+    },
+    {
+     "label": "身份證字號或護照號碼ID No./ Passport No.",
+     "type": "text",
+     "at": "T1/R1/C1/P19"
+    },
+    {
+     "label": "統一證號ARC ID No.",
+     "type": "text",
+     "at": "T1/R1/C1/P19"
+    },
+    {
+     "label": "護照英文姓名Full name",
+     "type": "text",
+     "at": "T1/R1/C1/P20"
+    },
+    {
+     "label": "出生日Day of Birth",
+     "type": "date",
+     "at": "T1/R1/C1/P21"
+    }
+   ]
+  },
+  {
+   "label": "日 期 Date",
+   "type": "date",
+   "at": "T1/R1/C1/P22"
+  },
+  {
+   "label": "製表",
+   "type": "text",
+   "at": "P1"
+  },
+  {
+   "label": "計畫主持人/組長",
+   "type": "text",
+   "at": "P1"
+  }
+ ]
+}

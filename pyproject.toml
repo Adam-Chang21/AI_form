@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aieip"
 version = "0.6.0"
-description = "表單範本建立階段 MVP：範本解析、欄位偵測、欄位覆核"
+description = "表單範本建立階段 MVP：範本解析、欄位偵測、欄位覆核；審核階段：依規則檢查填好的表單"
 requires-python = ">=3.10"
 dependencies = [
     "python-docx>=1.1",
@@ -20,7 +20,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "reportlab>=4"]
+dev = [
+    "matplotlib>=3.10.9",
+    "pytest>=8",
+    "reportlab>=4",
+]
 llm = ["markitdown"]
 
 [tool.setuptools.packages.find]
@@ -31,3 +35,5 @@ aieip = ["config.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["aieip/tests"]
+markers = ["llm: 需要本機 Ollama 的整合測試（預設略過，以 pytest -m llm 執行）"]
+addopts = "-m \"not llm\""

@@ -1,0 +1,604 @@
+{
+ "template": "mohw-中藥不良反應通報表.docx",
+ "source": "template/collected/mohw/中藥不良反應通報表-20240222.docx",
+ "description": "中藥不良反應通報表（衛福部，醫療人員及民眾版）。表格前一段有接獲通報日期與個案編號；主表格多為整列的大格，格內每段以「標籤︰＿＿」底線與 □／○ 選項填寫（選項底下還有子選項與附帶填寫處）；可疑藥品與併用產品為明細表。「紅色字體為必填」無法從文字判斷，不標必填。表格後的通報原則與地址為說明，不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤後的括號說明：短的照原文保留（例如「（臨床試驗必填）」），長的填寫說明（超過 15 字）不寫進標籤",
+  "標籤去除項目編號（1.、A.、I.、①、一、）",
+  "選項附帶的填寫區是選擇題底下的子節點：沒有自己的標籤時標籤為選項本身；有自己的標籤（例如「廠商︰公司名稱︰＿＿」）時用自己的標籤，同一選項有多個填寫處時以選項為群組",
+  "選項文字去除項目編號（「A.死亡」記為「死亡」）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.95,
+   "recall": 0.72
+  }
+ },
+ "fields": [
+  {
+   "label": "接獲通報日期",
+   "type": "date",
+   "at": "P1"
+  },
+  {
+   "label": "個案編號（由通報中心填寫）",
+   "type": "text",
+   "at": "P1"
+  },
+  {
+   "label": "通報者資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "姓名",
+     "type": "text",
+     "at": "T1/R1/C5/P2"
+    },
+    {
+     "label": "電話",
+     "type": "text",
+     "at": "T1/R1/C5/P2"
+    },
+    {
+     "label": "服務機構",
+     "type": "text",
+     "at": "T1/R1/C5/P2"
+    },
+    {
+     "label": "電子郵件信箱",
+     "type": "text",
+     "at": "T1/R1/C5/P3"
+    },
+    {
+     "label": "地址",
+     "type": "text",
+     "at": "T1/R1/C5/P3"
+    },
+    {
+     "label": "通報者類別",
+     "type": "choice",
+     "at": "T1/R1/C5/P4",
+     "options": [
+      "醫療人員",
+      "廠商",
+      "民眾"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "醫療人員",
+       "type": "choice",
+       "at": "T1/R1/C5/P4",
+       "options": [
+        "醫師",
+        "藥師",
+        "護理人員",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R1/C5/P4"
+        }
+       ]
+      },
+      {
+       "label": "公司名稱",
+       "type": "text",
+       "at": "T1/R1/C5/P5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "該藥品不良反應獲知來源",
+   "type": "choice",
+   "at": "T1/R2/C5/P2",
+   "options": [
+    "由醫療人員轉知",
+    "廠商",
+    "民眾告知",
+    "其他"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "職稱",
+     "type": "choice",
+     "at": "T1/R2/C5/P2",
+     "options": [
+      "醫師",
+      "藥師",
+      "護理人員",
+      "其他"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "其他",
+       "type": "text",
+       "at": "T1/R2/C5/P2"
+      }
+     ]
+    },
+    {
+     "label": "廠商",
+     "type": "group",
+     "children": [
+      {
+       "label": "公司名稱",
+       "type": "text",
+       "at": "T1/R2/C5/P3"
+      },
+      {
+       "label": "電話",
+       "type": "text",
+       "at": "T1/R2/C5/P3"
+      },
+      {
+       "label": "電子郵件信箱",
+       "type": "text",
+       "at": "T1/R2/C5/P3"
+      }
+     ]
+    },
+    {
+     "label": "民眾告知",
+     "type": "group",
+     "children": [
+      {
+       "label": "姓名",
+       "type": "text",
+       "at": "T1/R2/C5/P4"
+      },
+      {
+       "label": "電話",
+       "type": "text",
+       "at": "T1/R2/C5/P4"
+      },
+      {
+       "label": "電子郵件信箱",
+       "type": "text",
+       "at": "T1/R2/C5/P4"
+      }
+     ]
+    },
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R2/C5/P5"
+    }
+   ]
+  },
+  {
+   "label": "案件發生日期",
+   "type": "date",
+   "at": "T1/R3/C1"
+  },
+  {
+   "label": "通報者獲知日期",
+   "type": "date",
+   "at": "T1/R4/C1"
+  },
+  {
+   "label": "病人基本資料",
+   "type": "group",
+   "children": [
+    {
+     "label": "識別代號(供通報者辨識用)",
+     "type": "text",
+     "at": "T1/R6/C1/P1"
+    },
+    {
+     "label": "性別",
+     "type": "choice",
+     "at": "T1/R6/C1/P1",
+     "options": [
+      "男",
+      "女",
+      "不確定"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "身高",
+     "type": "number",
+     "at": "T1/R6/C1/P2"
+    },
+    {
+     "label": "體重",
+     "type": "number",
+     "at": "T1/R6/C1/P2"
+    },
+    {
+     "label": "出生日期",
+     "type": "date",
+     "at": "T1/R6/C1/P2"
+    },
+    {
+     "label": "年齡",
+     "type": "number",
+     "at": "T1/R6/C1/P2"
+    }
+   ]
+  },
+  {
+   "label": "臨床試驗資料（臨床試驗必填）",
+   "type": "group",
+   "children": [
+    {
+     "label": "報告來源",
+     "type": "choice",
+     "at": "T1/R8/C1/P1",
+     "options": [
+      "國內",
+      "國外"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "試驗名稱",
+     "type": "text",
+     "at": "T1/R8/C1/P2"
+    },
+    {
+     "label": "試驗案號（登記於衛福部）",
+     "type": "text",
+     "at": "T1/R8/C1/P3"
+    },
+    {
+     "label": "廠商試驗編號",
+     "type": "text",
+     "at": "T1/R8/C1/P3"
+    },
+    {
+     "label": "醫藥品查驗中心案號",
+     "type": "text",
+     "at": "T1/R8/C1/P3"
+    },
+    {
+     "label": "報告類別",
+     "type": "choice",
+     "at": "T1/R8/C1/P4",
+     "options": [
+      "初始報告",
+      "追蹤報告"
+     ],
+     "multiple": false,
+     "children": [
+      {
+       "label": "追蹤報告",
+       "type": "number",
+       "at": "T1/R8/C1/P4"
+      }
+     ]
+    },
+    {
+     "label": "廠商試驗目的",
+     "type": "choice",
+     "at": "T1/R8/C1/P4",
+     "options": [
+      "查驗登記用",
+      "學術研究用"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "不良反應情況所致問題",
+   "type": "group",
+   "children": [
+    {
+     "label": "不良反應結果",
+     "type": "choice",
+     "at": "T1/R10/C1/P2",
+     "options": [
+      "死亡",
+      "危及生命",
+      "導致病人住院",
+      "造成永久性殘疾",
+      "延長病人住院時間",
+      "需作處置以防永久性傷害",
+      "造成胎兒先天性畸形",
+      "其他嚴重不良反應(具重要臨床意義之事件)",
+      "非嚴重不良事件(非A~H選項者)"
+     ],
+     "multiple": true,
+     "children": [
+      {
+       "label": "死亡",
+       "type": "group",
+       "children": [
+        {
+         "label": "日期",
+         "type": "date",
+         "at": "T1/R10/C1/P2"
+        },
+        {
+         "label": "診斷",
+         "type": "text",
+         "at": "T1/R10/C1/P2"
+        }
+       ]
+      },
+      {
+       "label": "其他嚴重不良反應(具重要臨床意義之事件)",
+       "type": "text",
+       "at": "T1/R10/C1/P7"
+      },
+      {
+       "label": "非嚴重不良事件(非A~H選項者)",
+       "type": "text",
+       "at": "T1/R10/C1/P9"
+      }
+     ]
+    },
+    {
+     "label": "其他相關資料",
+     "type": "text",
+     "at": "T1/R10/C7"
+    },
+    {
+     "label": "相關檢查及檢驗數據（請附日期）",
+     "type": "text",
+     "at": "T1/R11/C7"
+    },
+    {
+     "label": "通報案件之描述",
+     "type": "group",
+     "children": [
+      {
+       "label": "不良反應部位/症狀",
+       "type": "text",
+       "at": "T1/R12/C1/P2"
+      },
+      {
+       "label": "處置方式",
+       "type": "text",
+       "at": "T1/R12/C1/P5"
+      },
+      {
+       "label": "用藥情形(臨床試驗必填)",
+       "type": "choice",
+       "at": "T1/R12/C1/P9",
+       "options": [
+        "實驗與對照組",
+        "尚未用藥",
+        "尚未解碼",
+        "未知",
+        "其他"
+       ],
+       "multiple": false,
+       "children": [
+        {
+         "label": "實驗與對照組",
+         "type": "choice",
+         "at": "T1/R12/C1/P9",
+         "options": [
+          "實驗組",
+          "對照組"
+         ],
+         "multiple": false
+        },
+        {
+         "label": "原因",
+         "type": "text",
+         "at": "T1/R12/C1/P9"
+        },
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R12/C1/P10"
+        }
+       ]
+      },
+      {
+       "label": "文獻來源(若為文獻通報案例請填寫)",
+       "type": "text",
+       "at": "T1/R12/C1/P13"
+      },
+      {
+       "label": "資料來源(若為媒體通報案例請填寫)",
+       "type": "text",
+       "at": "T1/R12/C1/P15"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "懷疑藥品",
+   "type": "group",
+   "children": [
+    {
+     "label": "可疑藥品或處方(請填所有處方)",
+     "type": "detail_table",
+     "at": "T1/R15/C2",
+     "children": [
+      {
+       "label": "藥名",
+       "type": "text"
+      },
+      {
+       "label": "劑型",
+       "type": "text"
+      },
+      {
+       "label": "給藥途徑",
+       "type": "text"
+      },
+      {
+       "label": "劑量/頻率",
+       "type": "text"
+      },
+      {
+       "label": "起迄日期",
+       "type": "date"
+      },
+      {
+       "label": "藥品來源",
+       "type": "text"
+      },
+      {
+       "label": "廠牌/批號",
+       "type": "text"
+      },
+      {
+       "label": "用藥原因",
+       "type": "text"
+      },
+      {
+       "label": "效期",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "label": "併用產品",
+     "type": "choice",
+     "at": "T1/R18/C1/P3",
+     "options": [
+      "有",
+      "無",
+      "不知道"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "併用產品",
+     "type": "detail_table",
+     "at": "T1/R19/C2",
+     "children": [
+      {
+       "label": "藥名/商品名",
+       "type": "text"
+      },
+      {
+       "label": "劑型",
+       "type": "text"
+      },
+      {
+       "label": "給藥途徑",
+       "type": "text"
+      },
+      {
+       "label": "劑量/頻率",
+       "type": "text"
+      },
+      {
+       "label": "起迄日期",
+       "type": "date"
+      },
+      {
+       "label": "藥品來源",
+       "type": "text"
+      },
+      {
+       "label": "廠牌/批號",
+       "type": "text"
+      },
+      {
+       "label": "用藥原因",
+       "type": "text"
+      },
+      {
+       "label": "效期",
+       "type": "date"
+      }
+     ]
+    },
+    {
+     "label": "用藥相關資料",
+     "type": "group",
+     "children": [
+      {
+       "label": "有無他人使用相同藥品，發生不良反應？",
+       "type": "choice",
+       "at": "T1/R21/C1/P2",
+       "options": [
+        "有",
+        "無",
+        "不知道"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "曾使用同類藥品的經驗？",
+       "type": "choice",
+       "at": "T1/R21/C1/P3",
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "案件發生後之處置？",
+       "type": "choice",
+       "at": "T1/R21/C1/P4",
+       "options": [
+        "增加劑量或頻率",
+        "降低劑量或頻率",
+        "停用藥品",
+        "改用其他藥品",
+        "合併其他藥品",
+        "未處理繼續觀察(續用)",
+        "不知道",
+        "其他"
+       ],
+       "multiple": true,
+       "children": [
+        {
+         "label": "名稱",
+         "type": "text",
+         "at": "T1/R21/C1/P4"
+        },
+        {
+         "label": "其他",
+         "type": "text",
+         "at": "T1/R21/C1/P5"
+        }
+       ]
+      },
+      {
+       "label": "停藥後不良反應是否減輕？",
+       "type": "choice",
+       "at": "T1/R21/C1/P6",
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "再投藥是否發生同樣反應？",
+       "type": "choice",
+       "at": "T1/R21/C1/P7",
+       "options": [
+        "是",
+        "否",
+        "不知道"
+       ],
+       "multiple": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1256 @@
+{
+ "note": "15 份合成 ECN（從舊專案 think_compare.py 轉成「欄位 ID＋值」格式）。expected 只列「應該不通過」的規則，沒列的應該通過。注意：題目和規則的好壞例子是同一人寫的，結果可能偏樂觀。",
+ "docs": [
+  {
+   "case": "C1 原因空泛",
+   "form": {
+    "doc_id": "NAP117",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP117"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "更換馬達固定座材質,由鋁改為鋼"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "因應客戶需求。"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "M-2031",
+        "品名": "馬達固定座"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "無"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_REASON_SPECIFIC": "fail",
+    "ECN_LESSONS_NONE": "fail"
+   }
+  },
+  {
+   "case": "C2 主旨看不出改什麼",
+   "form": {
+    "doc_id": "NAP118",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP118"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "修改"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "原供應商停產 SW-10 開關,改用同規格 SW-12,尺寸與接線相同"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "SW-10",
+        "品名": "電源開關"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "選料時應先確認供應商停產計畫"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_SUBJECT_PURPOSE": "fail"
+   }
+  },
+  {
+   "case": "C3 等級和內容矛盾",
+   "form": {
+    "doc_id": "NTDZ191",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NTDZ191"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "主軸護蓋改為加厚版,防止切屑飛出傷人"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "D"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "客戶現場發生切屑打穿護蓋,有安全疑慮,已出貨與庫存機台都必須立即更換"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "G-5502",
+        "品名": "主軸護蓋"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "護蓋厚度設計時未做衝擊測試,之後列入設計檢查表"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_GRADE_CONSISTENT": "fail",
+    "ECN_GRADE_FACTS": "fail"
+   }
+  },
+  {
+   "case": "C4 寫得完整",
+   "form": {
+    "doc_id": "NNP340",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NNP340"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "控制面板按鍵貼紙改為中英對照"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": "D"
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "外銷客戶看不懂中文按鍵,改為中英對照貼紙,現有庫存用完再換"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "L-0812",
+        "品名": "按鍵貼紙"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "外銷機種的標示應在設計階段就確認語言"
+     }
+    ]
+   },
+   "expected": {}
+  },
+  {
+   "case": "C5 寫得完整",
+   "form": {
+    "doc_id": "NAP119",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP119"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "冷卻水管接頭由 1/4 改為 3/8,增加流量"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "B"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "B"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "客戶加工高硬度材料時冷卻不足,刀具壽命短;接頭加大後流量增加約 40%,半成品與庫存一併修改"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "P-1140",
+        "品名": "冷卻水管接頭"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "冷卻流量應依最硬的加工材料估算"
+     }
+    ]
+   },
+   "expected": {}
+  },
+  {
+   "case": "C6 原因空泛",
+   "form": {
+    "doc_id": "NNP341",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NNP341"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "X 軸滑軌由 25 號改為 30 號"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "B"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "依需求修改。"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "R-2530",
+        "品名": "X 軸滑軌"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "選型時應保留負載餘裕"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_REASON_SPECIFIC": "fail"
+   }
+  },
+  {
+   "case": "C7 原因空泛",
+   "form": {
+    "doc_id": "NAP120",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP120"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "操作面板急停按鈕位置移到右上角"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "主管指示變更"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "C-0301",
+        "品名": "面板外殼"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "面板配置應先請操作員試用"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_REASON_SPECIFIC": "fail"
+   }
+  },
+  {
+   "case": "C8 主旨看不出改什麼",
+   "form": {
+    "doc_id": "NTDZ192",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NTDZ192"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "設變"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "主軸過熱警報門檻太低,常誤報停機,由 60°C 調高到 70°C,符合馬達規格"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": []
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "警報門檻應依零件規格書設定"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_SUBJECT_PURPOSE": "fail",
+    "ECN_ITEMS_MISSING": "fail"
+   }
+  },
+  {
+   "case": "C9 主旨看不出改什麼",
+   "form": {
+    "doc_id": "NAP121",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP121"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "依客戶要求變更"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "D"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "客戶要求改用指定品牌的電磁閥 SMC VF3130,方便他們備品管理,現有庫存用完再換"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "V-3130",
+        "品名": "電磁閥"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "客戶指定品牌應在接單時確認"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_SUBJECT_PURPOSE": "fail"
+   }
+  },
+  {
+   "case": "C10 等級和內容矛盾",
+   "form": {
+    "doc_id": "NNP342",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NNP342"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "電源線改為加粗線徑,避免過熱起火"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "D"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "已有兩台客戶機台電源線過熱冒煙,有起火風險,所有已出貨與在製機台都要立即召回更換"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "W-1450",
+        "品名": "電源線"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "線徑應依最大電流加安全係數選用"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_GRADE_CONSISTENT": "fail",
+    "ECN_GRADE_FACTS": "fail"
+   }
+  },
+  {
+   "case": "C11 等級和內容矛盾",
+   "form": {
+    "doc_id": "NAP122",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP122"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "外殼烤漆顏色由灰色改為白色"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": "A"
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "新年度產品形象改為白色,只是外觀變更,不影響功能,現有灰色庫存用完再換即可"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "C-0105",
+        "品名": "外殼"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "外觀變更應在年度規劃時一併提出"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_GRADE_CONSISTENT": "fail",
+    "ECN_GRADE_FACTS": "fail"
+   }
+  },
+  {
+   "case": "C12 原因和主旨都有問題",
+   "form": {
+    "doc_id": "NTDZ193",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NTDZ193"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "修正"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "因應客戶需求"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "B-0710",
+        "品名": "固定螺絲"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "無"
+     }
+    ]
+   },
+   "expected": {
+    "ECN_REASON_SPECIFIC": "fail",
+    "ECN_SUBJECT_PURPOSE": "fail",
+    "ECN_LESSONS_NONE": "fail"
+   }
+  },
+  {
+   "case": "C13 寫得完整(短但具體)",
+   "form": {
+    "doc_id": "NAP123",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NAP123"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "風扇濾網孔徑由 1mm 改為 0.5mm"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "C"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "客戶工廠粉塵多,原濾網擋不住,庫存改新規格"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "修改",
+        "料號": "F-0050",
+        "品名": "風扇濾網"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "依客戶環境選濾網"
+     }
+    ]
+   },
+   "expected": {}
+  },
+  {
+   "case": "C14 寫得完整",
+   "form": {
+    "doc_id": "NNP343",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NNP343"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "PLC 程式加入潤滑油位不足警示"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": "B"
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "客戶反映潤滑油用完沒發現,造成滑軌磨損;加入油位感測警示,半成品與庫存機台燒錄新程式"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "新增",
+        "料號": "S-0920",
+        "品名": "油位感測器"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "保養相關項目應有自動提醒"
+     }
+    ]
+   },
+   "expected": {}
+  },
+  {
+   "case": "C15 寫得完整",
+   "form": {
+    "doc_id": "NTDZ194",
+    "form_type": "ECN",
+    "fields": [
+     {
+      "id": "ecn_no",
+      "label": "編號",
+      "type": "text",
+      "value": "NTDZ194"
+     },
+     {
+      "id": "models",
+      "label": "機種",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "subject",
+      "label": "主旨",
+      "type": "text",
+      "value": "刀庫門加裝安全開關,開門時主軸停止"
+     },
+     {
+      "id": "grade_software",
+      "label": "變更等級－軟體",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_part",
+      "label": "變更等級－零件",
+      "type": "choice",
+      "value": "A"
+     },
+     {
+      "id": "grade_mechanical",
+      "label": "變更等級－機械",
+      "type": "choice",
+      "value": "A"
+     },
+     {
+      "id": "grade_pcb_case",
+      "label": "變更等級－PCB‧CASE",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "grade_operation",
+      "label": "變更等級－作業",
+      "type": "choice",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "(B) 變更原因／說明",
+      "type": "text",
+      "value": "稽核發現刀庫門開啟時主軸仍可轉動,不符安全規範,成品、半成品、庫存全部加裝"
+     },
+     {
+      "id": "items",
+      "label": "變更項目",
+      "type": "table",
+      "value": [
+       {
+        "動作": "新增",
+        "料號": "K-1120",
+        "品名": "安全開關"
+       }
+      ]
+     },
+     {
+      "id": "lessons",
+      "label": "(M) 事後諸葛",
+      "type": "text",
+      "value": "安全規範應在設計審查時逐條確認"
+     }
+    ]
+   },
+   "expected": {}
+  }
+ ]
+}

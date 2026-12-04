@@ -1,0 +1,198 @@
+{
+ "template": "smartsheet-Change-Request-Form.docx",
+ "source": "template/collected/smartsheet/IC-Change-Request-Form-Template_WORD.docx",
+ "description": "Change Request Form（Smartsheet 範本，Word）。T1 左側為直排區塊名 CHANGE DETAILS，C2、C13 為間隔欄；標籤在上、填寫格在下；PRIORITY 的勾選格在各選項左邊的空白格。T2 左標籤右填寫格；T3 CHANGE IMPACTS、T4 RISK ANALYSIS 為左側區塊名＋標籤；T5 DECISION 的勾選格在選項左邊，右側為 PM 與決策者的姓名、簽名、日期（標籤在上）。最後的 DISCLAIMER 不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤",
+  "勾選格與選項文字分在不同格時，at 為第一個選項的勾選格"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.64,
+   "recall": 0.76
+  }
+ },
+ "fields": [
+  {
+   "label": "CHANGE DETAILS",
+   "type": "group",
+   "children": [
+    {
+     "label": "Project Name",
+     "type": "text",
+     "at": "T1/R2/C3"
+    },
+    {
+     "label": "Change No.",
+     "type": "text",
+     "at": "T1/R2/C14"
+    },
+    {
+     "label": "Change Name",
+     "type": "text",
+     "at": "T1/R4/C3"
+    },
+    {
+     "label": "Date of Request",
+     "type": "date",
+     "at": "T1/R4/C14"
+    },
+    {
+     "label": "Requested By",
+     "type": "text",
+     "at": [
+      "T1/R6/C3",
+      "T1/R7/C3"
+     ]
+    },
+    {
+     "label": "Requester’s Contact Information",
+     "type": "text",
+     "at": [
+      "T1/R6/C7",
+      "T1/R7/C7"
+     ]
+    },
+    {
+     "label": "Date Needed",
+     "type": "date",
+     "at": [
+      "T1/R6/C14",
+      "T1/R7/C14"
+     ]
+    },
+    {
+     "label": "PRIORITY",
+     "type": "choice",
+     "at": [
+      "T1/R8/C5",
+      "T1/R8/C4"
+     ],
+     "options": [
+      "HIGH",
+      "MEDIUM",
+      "LOW"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "Description of Change",
+   "type": "text",
+   "at": "T2/R1/C2"
+  },
+  {
+   "label": "Reason for Change",
+   "type": "text",
+   "at": "T2/R2/C2"
+  },
+  {
+   "label": "CHANGE IMPACTS",
+   "type": "group",
+   "children": [
+    {
+     "label": "Scope",
+     "type": "text",
+     "at": "T3/R1/C4"
+    },
+    {
+     "label": "Deliverables",
+     "type": "text",
+     "at": "T3/R2/C4"
+    },
+    {
+     "label": "Cost",
+     "type": "text",
+     "at": "T3/R3/C4"
+    },
+    {
+     "label": "Resources",
+     "type": "text",
+     "at": "T3/R4/C4"
+    },
+    {
+     "label": "Timeline",
+     "type": "text",
+     "at": "T3/R5/C4"
+    },
+    {
+     "label": "Stakeholders",
+     "type": "text",
+     "at": "T3/R6/C4"
+    }
+   ]
+  },
+  {
+   "label": "RISK ANALYSIS",
+   "type": "group",
+   "children": [
+    {
+     "label": "Risk Identification",
+     "type": "text",
+     "at": "T4/R2/C3"
+    },
+    {
+     "label": "Probability of Risk",
+     "type": "text",
+     "at": "T4/R2/C6"
+    },
+    {
+     "label": "Risk Mitigation Strategies",
+     "type": "text",
+     "at": "T4/R4/C4"
+    }
+   ]
+  },
+  {
+   "label": "DECISION",
+   "type": "choice",
+   "at": "T5/R2/C1",
+   "options": [
+    "ACCEPTED",
+    "REJECTED",
+    "More Info Requested"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "Project Manager Name",
+   "type": "text",
+   "at": "T5/R2/C4"
+  },
+  {
+   "label": "Signature",
+   "type": "text",
+   "at": "T5/R2/C5"
+  },
+  {
+   "label": "Date",
+   "type": "date",
+   "at": "T5/R2/C6"
+  },
+  {
+   "label": "Decision-Maker Name & Title",
+   "type": "text",
+   "at": "T5/R4/C4"
+  },
+  {
+   "label": "Signature",
+   "type": "text",
+   "at": "T5/R4/C5"
+  },
+  {
+   "label": "Date",
+   "type": "date",
+   "at": "T5/R4/C6"
+  }
+ ]
+}

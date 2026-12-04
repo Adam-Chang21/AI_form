@@ -1,0 +1,236 @@
+{
+ "template": "101form-派車單.docx",
+ "source": "template/collected/101form/總務行政/派車單.docx",
+ "description": "派車單（101form）。單一表格，左標籤右填寫格；開車前檢查、里程表數、開車後檢查為區塊標題列，兩個檢查區塊的項目同名。R15 左側兩格合併為空白格（無標籤，非欄位）。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 1.0,
+   "recall": 0.97
+  }
+ },
+ "fields": [
+  {
+   "label": "填寫日期",
+   "type": "date",
+   "at": "T1/R2/C1",
+   "required": true
+  },
+  {
+   "label": "駕駛人",
+   "type": "text",
+   "at": "T1/R3/C2",
+   "required": true
+  },
+  {
+   "label": "乘車人數",
+   "type": "number",
+   "at": "T1/R3/C4",
+   "required": true
+  },
+  {
+   "label": "車號",
+   "type": "text",
+   "at": "T1/R4/C2",
+   "required": true
+  },
+  {
+   "label": "加油種類",
+   "type": "text",
+   "at": "T1/R4/C4",
+   "required": true
+  },
+  {
+   "label": "行照",
+   "type": "text",
+   "at": "T1/R5/C2",
+   "required": true
+  },
+  {
+   "label": "鑰匙",
+   "type": "text",
+   "at": "T1/R5/C4",
+   "required": true
+  },
+  {
+   "label": "開車前檢查",
+   "type": "group",
+   "children": [
+    {
+     "label": "刮傷",
+     "type": "text",
+     "at": "T1/R7/C2"
+    },
+    {
+     "label": "後照鏡",
+     "type": "text",
+     "at": "T1/R7/C4"
+    },
+    {
+     "label": "漏水",
+     "type": "text",
+     "at": "T1/R8/C2"
+    },
+    {
+     "label": "漏油",
+     "type": "text",
+     "at": "T1/R8/C4"
+    },
+    {
+     "label": "備胎、千斤頂",
+     "type": "text",
+     "at": "T1/R9/C2"
+    },
+    {
+     "label": "燈具",
+     "type": "text",
+     "at": "T1/R9/C4"
+    },
+    {
+     "label": "雨刷",
+     "type": "text",
+     "at": "T1/R10/C2"
+    },
+    {
+     "label": "喇叭",
+     "type": "text",
+     "at": "T1/R10/C4"
+    },
+    {
+     "label": "機油",
+     "type": "text",
+     "at": "T1/R11/C2"
+    },
+    {
+     "label": "水箱",
+     "type": "text",
+     "at": "T1/R11/C4"
+    },
+    {
+     "label": "胎壓",
+     "type": "text",
+     "at": "T1/R12/C2"
+    },
+    {
+     "label": "剎車油",
+     "type": "text",
+     "at": "T1/R12/C4"
+    }
+   ]
+  },
+  {
+   "label": "里程表數",
+   "type": "group",
+   "children": [
+    {
+     "label": "開車前里程數",
+     "type": "number",
+     "at": "T1/R14/C2"
+    },
+    {
+     "label": "回廠後里程數",
+     "type": "number",
+     "at": "T1/R14/C4"
+    },
+    {
+     "label": "累積里程數",
+     "type": "number",
+     "at": "T1/R15/C4"
+    }
+   ]
+  },
+  {
+   "label": "開車後檢查",
+   "type": "group",
+   "children": [
+    {
+     "label": "刮傷",
+     "type": "text",
+     "at": "T1/R17/C2"
+    },
+    {
+     "label": "後照鏡",
+     "type": "text",
+     "at": "T1/R17/C4"
+    },
+    {
+     "label": "漏水",
+     "type": "text",
+     "at": "T1/R18/C2"
+    },
+    {
+     "label": "漏油",
+     "type": "text",
+     "at": "T1/R18/C4"
+    },
+    {
+     "label": "備胎、千斤頂",
+     "type": "text",
+     "at": "T1/R19/C2"
+    },
+    {
+     "label": "燈具",
+     "type": "text",
+     "at": "T1/R19/C4"
+    },
+    {
+     "label": "雨刷",
+     "type": "text",
+     "at": "T1/R20/C2"
+    },
+    {
+     "label": "喇叭",
+     "type": "text",
+     "at": "T1/R20/C4"
+    },
+    {
+     "label": "機油",
+     "type": "text",
+     "at": "T1/R21/C2"
+    },
+    {
+     "label": "水箱",
+     "type": "text",
+     "at": "T1/R21/C4"
+    },
+    {
+     "label": "胎壓",
+     "type": "text",
+     "at": "T1/R22/C2"
+    },
+    {
+     "label": "剎車油",
+     "type": "text",
+     "at": "T1/R22/C4"
+    }
+   ]
+  },
+  {
+   "label": "備註",
+   "type": "text",
+   "at": "T1/R23/C2"
+  },
+  {
+   "label": "交還日期",
+   "type": "date",
+   "at": "T1/R24/C2",
+   "required": true
+  },
+  {
+   "label": "保管人簽名",
+   "type": "text",
+   "at": "T1/R24/C4",
+   "required": true
+  }
+ ]
+}

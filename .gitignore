@@ -6,3 +6,7 @@ data/
 aieip/tests/unit/*.docx
 aieip/tests/unit/*.xlsx
 aieip/tests/unit/*.pdf
+approve/
+
+# VLM 實驗的截圖（可由 aieip.tools.vlm_experiment 重新產生）
+docs/experiments/*/images/

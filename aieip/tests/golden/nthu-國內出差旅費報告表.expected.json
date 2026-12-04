@@ -1,0 +1,288 @@
+{
+ "template": "nthu-國內出差旅費報告表.docx",
+ "source": "template/collected/nthu/國內出差旅費報告表.docx",
+ "description": "國立清華大學國內出差旅費報告表。標題段有「第　頁共　頁」；表格第 1～2 列為簽核欄（標籤在上、簽名格在下，主計單位格內印有承辦人、組長、單位主管）；第 3～6 列為出差人資料與「中華民國　年　月　日起止共計　日附單據　張」；第 7～22 列是轉置的明細表：列標籤（月、日、起訖地點、工作記要、各項交通費、住宿費、雜費、單據號數、總計）在左，每一欄（C6、C8、C11、C13、C15，沒有欄標題）是一筆行程，C17 為合計欄；職務等級三項前的 □ 是 Word 清單的項目符號；備註為 □ 複選；最後一列為大寫金額。最右一欄（C18）是表格邊緣的空白欄，不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤分成多段時合併為一個標籤",
+  "轉置的明細表（每一欄是一筆、列標籤在左）也記為明細表，at 為第一筆的第一格，子欄位為各列標籤",
+  "金額以萬、仟、佰、拾、元分開填寫時，整串是一個欄位"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.53,
+   "recall": 0.43
+  }
+ },
+ "fields": [
+  {
+   "label": "第",
+   "type": "number",
+   "at": "P2"
+  },
+  {
+   "label": "共",
+   "type": "number",
+   "at": "P2"
+  },
+  {
+   "label": "出差人",
+   "type": "text",
+   "at": "T1/R2/C1"
+  },
+  {
+   "label": "單位主管",
+   "type": "text",
+   "at": "T1/R2/C6"
+  },
+  {
+   "label": "人事單位",
+   "type": "text",
+   "at": "T1/R2/C10"
+  },
+  {
+   "label": "主計單位",
+   "type": "group",
+   "children": [
+    {
+     "label": "承   辦   人",
+     "type": "text",
+     "at": "T1/R2/C13"
+    },
+    {
+     "label": "組        長",
+     "type": "text",
+     "at": "T1/R2/C13"
+    },
+    {
+     "label": "單  位  主  管",
+     "type": "text",
+     "at": "T1/R2/C13"
+    }
+   ]
+  },
+  {
+   "label": "機關長官或授權代簽人(授權金額15萬元以下)",
+   "type": "text",
+   "at": "T1/R2/C16"
+  },
+  {
+   "label": "姓    名",
+   "type": "text",
+   "at": "T1/R3/C4"
+  },
+  {
+   "label": "單位",
+   "type": "text",
+   "at": "T1/R3/C9"
+  },
+  {
+   "label": "職務等級",
+   "type": "choice",
+   "at": "T1/R3/C14",
+   "options": [
+    "相當簡任",
+    "相當薦任、委任",
+    "技、校工"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "員工代號",
+   "type": "text",
+   "at": "T1/R4/C4"
+  },
+  {
+   "label": "職稱",
+   "type": "text",
+   "at": "T1/R4/C9"
+  },
+  {
+   "label": "出差事由",
+   "type": "text",
+   "at": "T1/R5/C5"
+  },
+  {
+   "label": "中華民國",
+   "type": "date",
+   "at": "T1/R6/C1"
+  },
+  {
+   "label": "共計",
+   "type": "number",
+   "at": "T1/R6/C1"
+  },
+  {
+   "label": "附單據",
+   "type": "number",
+   "at": "T1/R6/C1"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": "T1/R7/C6",
+   "children": [
+    {
+     "label": "月",
+     "type": "number"
+    },
+    {
+     "label": "日",
+     "type": "number"
+    },
+    {
+     "label": "起訖地點",
+     "type": "text"
+    },
+    {
+     "label": "工作記要",
+     "type": "text"
+    },
+    {
+     "label": "交通費",
+     "type": "group",
+     "children": [
+      {
+       "label": "飛機及高鐵",
+       "type": "number"
+      },
+      {
+       "label": "汽車及捷運",
+       "type": "number"
+      },
+      {
+       "label": "火車",
+       "type": "number"
+      },
+      {
+       "label": "船舶",
+       "type": "number"
+      },
+      {
+       "label": "公共自行車",
+       "type": "number"
+      },
+      {
+       "label": "駕駛自用或自行租賃汽車",
+       "type": "number"
+      },
+      {
+       "label": "駕駛自用或自行租賃機車",
+       "type": "number"
+      }
+     ]
+    },
+    {
+     "label": "住宿費",
+     "type": "number"
+    },
+    {
+     "label": "住宿費加計交通費(套裝行程)",
+     "type": "number"
+    },
+    {
+     "label": "雜費",
+     "type": "number"
+    },
+    {
+     "label": "單據號數",
+     "type": "text"
+    },
+    {
+     "label": "總　計",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "合  計",
+   "type": "group",
+   "children": [
+    {
+     "label": "交通費",
+     "type": "group",
+     "children": [
+      {
+       "label": "飛機及高鐵",
+       "type": "number",
+       "at": "T1/R11/C17"
+      },
+      {
+       "label": "汽車及捷運",
+       "type": "number",
+       "at": "T1/R12/C17"
+      },
+      {
+       "label": "火車",
+       "type": "number",
+       "at": "T1/R13/C17"
+      },
+      {
+       "label": "船舶",
+       "type": "number",
+       "at": "T1/R14/C17"
+      },
+      {
+       "label": "公共自行車",
+       "type": "number",
+       "at": "T1/R15/C17"
+      },
+      {
+       "label": "駕駛自用或自行租賃汽車",
+       "type": "number",
+       "at": "T1/R16/C17"
+      },
+      {
+       "label": "駕駛自用或自行租賃機車",
+       "type": "number",
+       "at": "T1/R17/C17"
+      }
+     ]
+    },
+    {
+     "label": "住宿費",
+     "type": "number",
+     "at": "T1/R18/C17"
+    },
+    {
+     "label": "住宿費加計交通費(套裝行程)",
+     "type": "number",
+     "at": "T1/R19/C17"
+    },
+    {
+     "label": "雜費",
+     "type": "number",
+     "at": "T1/R20/C17"
+    },
+    {
+     "label": "總　計",
+     "type": "number",
+     "at": "T1/R22/C17"
+    }
+   ]
+  },
+  {
+   "label": "備註",
+   "type": "choice",
+   "at": "T1/R23/C3",
+   "options": [
+    "派車",
+    "供宿"
+   ],
+   "multiple": true
+  },
+  {
+   "label": "上列出差旅費計新台幣",
+   "type": "number",
+   "at": "T1/R24/C1"
+  }
+ ]
+}

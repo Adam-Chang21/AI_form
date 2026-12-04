@@ -1,0 +1,1630 @@
+{
+ "note": "16 份合成佣金申請單（依業師 10/27 口述規則設計；一份真實佣金單都沒有）。expected 只列應該不通過的規則。訂單表與事前單在 data/db/。",
+ "docs": [
+  {
+   "case": "M1 事前、完整、有發票",
+   "expected": {},
+   "form": {
+    "doc_id": "CP-2026-041",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-041"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0301"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "永豐精密股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 3200000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 96000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "仲介公司會開立統一發票給本公司"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 100800
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "鼎立貿易有限公司"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "經由仲介陳先生介紹永豐精密採購部，並協助安排兩次試機與議價，促成本筆訂單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M2 事前、完整、無發票",
+   "expected": {},
+   "form": {
+    "doc_id": "CP-2026-042",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-042"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0302"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "台中宏達機械有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 4850000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 97000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "受領人為個人，無法開立發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 89240
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "林志明"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "林先生為宏達機械前任廠長，引薦現任採購主管並協助說明本公司機台規格，促成訂單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M3 佣金算錯",
+   "expected": {
+    "COMM_AMOUNT_CALC": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-043",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-043"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0304"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "高雄鼎興工業股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 2750000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 85000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "對方會開發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 89250
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "南興企業社"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "南興企業社負責人引介鼎興工業，並陪同業務拜訪三次，協助取得報價機會"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M4 客戶名稱和訂單不符（套用舊範本）",
+   "expected": {
+    "COMM_ORDER_MATCH": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-044",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-044"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0306"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "永豐精密股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 3350000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 100500
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "會開立統一發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 105525
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "鼎立貿易有限公司"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "鼎立貿易介紹聯昇科技設備課，協助安排參觀本公司展示機台並促成下單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M5 機台價格和訂單不符",
+   "expected": {
+    "COMM_ORDER_MATCH": "fail",
+    "COMM_AMOUNT_CALC": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-045",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-045"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0307"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "彰化金益五金行"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 2800000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 52000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "無發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 47840
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "王建國"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "王先生為金益五金行老闆友人，介紹本公司並協助說服老闆汰換舊機"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M6 發票意向不清楚",
+   "expected": {
+    "COMM_INVOICE_PAYOUT": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-046",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-046"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0301"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "永豐精密股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 3200000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 64000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "發票部分再跟對方確認"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 64000
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "鼎立貿易有限公司"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "經由仲介陳先生介紹永豐精密採購部，並協助安排兩次試機與議價，促成本筆訂單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M7 寫無發票卻用含稅算撥付金額",
+   "expected": {
+    "COMM_INVOICE_PAYOUT": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-047",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-047"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0304"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "高雄鼎興工業股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 2750000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 55000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "對方為個人，不開發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 57750
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "陳美玲"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "陳小姐引介鼎興工業廠長，並協助本公司取得試機機會"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M8 佣金說明空泛",
+   "expected": {
+    "COMM_REASON_SPECIFIC": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-048",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-048"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0306"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "新竹聯昇科技股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 3350000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 67000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "會開立發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 70350
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "鼎立貿易有限公司"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "依慣例申請"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M9 事後、有對應事前單、收款完成",
+   "expected": {},
+   "form": {
+    "doc_id": "CP-2026-051",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-051"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事後"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": "CP-2026-031"
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0303"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "越南 Minh An Co., Ltd."
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 6200000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 186000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "No invoice. 海外仲介不開立台灣發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 171120
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "Nguyen Van Hai"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "Mr. Hai 為當地代理，介紹 Minh An 工廠並協助翻譯、驗收與催收尾款"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": "2026-10-28"
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": "匯款水單 2026-10-28"
+     }
+    ]
+   }
+  },
+  {
+   "case": "M10 事後但沒填事前單號",
+   "expected": {
+    "COMM_PRIOR_REQUIRED": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-052",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-052"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事後"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0305"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "泰國 Siam Tooling Co., Ltd."
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 5100000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 4
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 204000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "不開發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 187680
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "Somchai Co., Ltd."
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "Somchai 公司介紹 Siam Tooling 並協助當地安裝與收款"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": "2026-11-02"
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": "匯款水單"
+     }
+    ]
+   }
+  },
+  {
+   "case": "M11 事後但事前單號查不到",
+   "expected": {
+    "COMM_PRIOR_MATCH": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-053",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-053"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事後"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": "CP-2026-029"
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0302"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "台中宏達機械有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "NP-3400"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 4850000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 97000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "受領人為個人，無法開立發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 89240
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "林志明"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "林先生引薦現任採購主管並協助說明機台規格，促成訂單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": "2026-11-05"
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": "收款明細"
+     }
+    ]
+   }
+  },
+  {
+   "case": "M12 事後金額和事前單不同",
+   "expected": {
+    "COMM_PRIOR_MATCH": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-054",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-054"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事後"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": "CP-2026-033"
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0308"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "桃園瑞峰自動化股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 6450000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 193500
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "會開立統一發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 203175
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "瑞達顧問有限公司"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "瑞達顧問介紹瑞峰自動化並協助規劃產線配置，促成訂單"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": "2026-11-06"
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": "匯款水單"
+     }
+    ]
+   }
+  },
+  {
+   "case": "M13 事後缺收款證明",
+   "expected": {
+    "COMM_POST_PAYMENT": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-055",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-055"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事後"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": "CP-2026-031"
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0303"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "越南 Minh An Co., Ltd."
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "TDZ-600AW-EM"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 6200000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 3
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 186000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "海外仲介，無發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 171120
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "Nguyen Van Hai"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "Mr. Hai 為當地代理，介紹 Minh An 工廠並協助驗收與催收尾款"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": "2026-10-28"
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M14 訂單號查不到",
+   "expected": {
+    "COMM_ORDER_MATCH": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-056",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-056"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0399"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "彰化金益五金行"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 2600000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 52000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "無發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 47840
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "王建國"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "王先生介紹本公司並協助說服老闆汰換舊機"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M15 沒填受領人",
+   "expected": {
+    "COMM_PAYEE_MISSING": "fail"
+   },
+   "form": {
+    "doc_id": "CP-2026-057",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-057"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0306"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "新竹聯昇科技股份有限公司"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320A"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 3350000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 2
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 67000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "會開立發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 70350
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "引介聯昇科技設備課課長，並協助安排參觀展示機台"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "M16 說明短但具體、無發票",
+   "expected": {},
+   "form": {
+    "doc_id": "CP-2026-058",
+    "form_type": "佣金申請",
+    "fields": [
+     {
+      "id": "app_no",
+      "label": "申請單號",
+      "type": "text",
+      "value": "CP-2026-058"
+     },
+     {
+      "id": "app_type",
+      "label": "申請類別",
+      "type": "choice",
+      "value": "事前"
+     },
+     {
+      "id": "prior_app_no",
+      "label": "對應事前申請單號",
+      "type": "text",
+      "value": null
+     },
+     {
+      "id": "order_no",
+      "label": "訂單號（工委單）",
+      "type": "text",
+      "value": "E6A0307"
+     },
+     {
+      "id": "customer",
+      "label": "客戶名稱",
+      "type": "text",
+      "value": "彰化金益五金行"
+     },
+     {
+      "id": "machine_model",
+      "label": "機型",
+      "type": "text",
+      "value": "AP-320"
+     },
+     {
+      "id": "machine_price",
+      "label": "機台價格",
+      "type": "number",
+      "value": 2600000
+     },
+     {
+      "id": "commission_pct",
+      "label": "佣金比率（%）",
+      "type": "number",
+      "value": 1
+     },
+     {
+      "id": "commission_amount",
+      "label": "佣金金額",
+      "type": "number",
+      "value": 26000
+     },
+     {
+      "id": "invoice_note",
+      "label": "發票說明",
+      "type": "text",
+      "value": "個人，不開發票"
+     },
+     {
+      "id": "payout_amount",
+      "label": "實際撥付金額",
+      "type": "number",
+      "value": 23920
+     },
+     {
+      "id": "payee",
+      "label": "受領人",
+      "type": "text",
+      "value": "王建國"
+     },
+     {
+      "id": "reason",
+      "label": "佣金說明（仲介內容）",
+      "type": "text",
+      "value": "介紹金益五金行老闆並陪同試機"
+     },
+     {
+      "id": "payment_done_date",
+      "label": "收款完成日",
+      "type": "date",
+      "value": null
+     },
+     {
+      "id": "payment_proof",
+      "label": "收款證明",
+      "type": "text",
+      "value": null
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,475 @@
+{
+ "template": "ECN.docx",
+ "source": "template/collected/驗證/ECN.docx",
+ "description": "工程變更通知單（ECN），單一大型表格＋表格外段落。選項名稱已匿名化（選項A、問題D…）。會簽欄的簽章與下方「/」日期格合併為一個簽章欄位。",
+ "status": "草稿：由 Claude 擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "選項附帶的填寫區是選擇題底下的子節點，標籤為選項本身，例如「問題D」底下的「提案單」",
+  "二維表格：列標籤是群組、欄標題是欄位；勾選矩陣（需／不需）每列為一個選擇欄位，標籤為列標籤（列標題有好幾格時，前面的格是上層群組，例如「SOP」底下的「EL」）",
+  "同名欄位以上層標題區分：上層標題是群組，例如「電子製程」底下的「生管」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "會簽欄中預先畫上大斜線的格子表示該單位不用簽，不算欄位（2026-11-27 使用者確認）",
+  "「(B) 等級」列的「軟體變更：…作業變更：」每個冒號後填等級代號 A～D（右側格子為各級說明），記為選擇題（2026-11-27 使用者確認）；這五個欄位掛在左側標籤「等級」底下（上層群組，2026-12-04 使用者確認）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.93,
+   "recall": 0.98
+  }
+ },
+ "fields": [
+  {
+   "label": "ECN編號",
+   "type": "text",
+   "at": "P3"
+  },
+  {
+   "label": "變更單位",
+   "type": "text",
+   "at": "T1/R1/C2"
+  },
+  {
+   "label": "日期",
+   "type": "date",
+   "at": "T1/R1/C10"
+  },
+  {
+   "label": "問題D",
+   "type": "choice",
+   "at": "T1/R1/C15/P1",
+   "options": [
+    "提案單",
+    "內矯單",
+    "製程聯絡單",
+    "其他"
+   ],
+   "multiple": false,
+   "children": [
+    {
+     "label": "提案單",
+     "type": "text",
+     "at": "T1/R1/C15/P1"
+    },
+    {
+     "label": "內矯單",
+     "type": "text",
+     "at": "T1/R1/C15/P1"
+    },
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R1/C15/P2"
+    }
+   ]
+  },
+  {
+   "label": "問題E",
+   "type": "choice",
+   "at": "T1/R1/C15/P3",
+   "options": [
+    "驗證",
+    "自驗",
+    "免驗證"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "問題F",
+   "type": "choice",
+   "at": "T1/R1/C15/P4",
+   "options": [
+    "是",
+    "否"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "問題G",
+   "type": "choice",
+   "at": "T1/R1/C15/P5",
+   "options": [
+    "是",
+    "否"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "問題H",
+   "type": "choice",
+   "at": "T1/R1/C15/P6",
+   "options": [
+    "立即影響",
+    "中等影響",
+    "較無影響"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "問題I",
+   "type": "choice",
+   "at": "T1/R1/C15/P8",
+   "options": [
+    "已告知",
+    "另發通報告知",
+    "採實際現場教導方式"
+   ],
+   "multiple": true
+  },
+  {
+   "label": "受文者",
+   "type": "choice",
+   "at": "T1/R2/C2/P1",
+   "options": [
+    "選項A",
+    "選項B",
+    "選項C",
+    "選項D",
+    "選項E",
+    "選項F",
+    "選項G",
+    "選項H",
+    "選項I",
+    "選項J",
+    "選項K",
+    "其他",
+    "選項L",
+    "選項M"
+   ],
+   "multiple": true,
+   "children": [
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R2/C2/P6"
+    }
+   ]
+  },
+  {
+   "label": "需修改圖面",
+   "type": "choice",
+   "at": "T1/R2/C10/P1",
+   "options": [
+    "選項A",
+    "選項B",
+    "選項C",
+    "選項D",
+    "選項E",
+    "選項F",
+    "選項G",
+    "選項H",
+    "選項I",
+    "選項J",
+    "選項K",
+    "選項L",
+    "其他"
+   ],
+   "multiple": true,
+   "children": [
+    {
+     "label": "其他",
+     "type": "text",
+     "at": "T1/R2/C10/P7"
+    }
+   ]
+  },
+  {
+   "label": "等級",
+   "type": "group",
+   "children": [
+    {
+     "label": "軟體變更",
+     "type": "choice",
+     "at": "T1/R3/C2/P1",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "零件變更",
+     "type": "choice",
+     "at": "T1/R3/C2/P1",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "機械變更",
+     "type": "choice",
+     "at": "T1/R3/C2/P1",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "PCB/CASE變更",
+     "type": "choice",
+     "at": "T1/R3/C2/P1",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "作業變更",
+     "type": "choice",
+     "at": "T1/R3/C2/P1",
+     "options": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "主旨",
+   "type": "text",
+   "at": "T1/R4/C2"
+  },
+  {
+   "label": "變更項目(變更前/後)",
+   "type": "text",
+   "at": "T1/R5/C1/P1"
+  },
+  {
+   "label": "變更說明",
+   "type": "text",
+   "at": "T1/R5/C1/P3"
+  },
+  {
+   "label": "下游單位應注意事項",
+   "type": "text",
+   "at": "T1/R5/C1/P6"
+  },
+  {
+   "label": "物料庫存狀況",
+   "type": "detail_table",
+   "at": "T1/R7/C21",
+   "children": [
+    {
+     "label": "成品/在製品/物料料號",
+     "type": "text"
+    },
+    {
+     "label": "數量",
+     "type": "number"
+    },
+    {
+     "label": "金額",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "label": "SOP",
+   "type": "group",
+   "children": [
+    {
+     "label": "EL",
+     "type": "choice",
+     "at": [
+      "T1/R14/C28",
+      "T1/R14/C31"
+     ],
+     "options": [
+      "需",
+      "不需"
+     ],
+     "multiple": false
+    },
+    {
+     "label": "MA",
+     "type": "choice",
+     "at": [
+      "T1/R15/C28",
+      "T1/R15/C31"
+     ],
+     "options": [
+      "需",
+      "不需"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "SIP表單",
+   "type": "group",
+   "children": [
+    {
+     "label": "QA",
+     "type": "choice",
+     "at": [
+      "T1/R16/C28",
+      "T1/R16/C31"
+     ],
+     "options": [
+      "需",
+      "不需"
+     ],
+     "multiple": false
+    }
+   ]
+  },
+  {
+   "label": "BOM(助理)",
+   "type": "group",
+   "children": [
+    {
+     "label": "收受日",
+     "type": "date",
+     "at": "T1/R19/C26"
+    }
+   ]
+  },
+  {
+   "label": "圖面(RDE)",
+   "type": "group",
+   "children": [
+    {
+     "label": "收受日",
+     "type": "date",
+     "at": "T1/R20/C26"
+    }
+   ]
+  },
+  {
+   "label": "圖面(RDM)",
+   "type": "group",
+   "children": [
+    {
+     "label": "收受日",
+     "type": "date",
+     "at": "T1/R21/C26"
+    }
+   ]
+  },
+  {
+   "label": "程式",
+   "type": "group",
+   "children": [
+    {
+     "label": "收受日",
+     "type": "date",
+     "at": "T1/R22/C26"
+    }
+   ]
+  },
+  {
+   "label": "手冊",
+   "type": "group",
+   "children": [
+    {
+     "label": "收受日",
+     "type": "date",
+     "at": "T1/R23/C26"
+    }
+   ]
+  },
+  {
+   "label": "意見回應欄",
+   "type": "text",
+   "at": "T1/R25/C21"
+  },
+  {
+   "label": "以事後諸葛角度提出日後矯正預防看法",
+   "type": "text",
+   "at": "T1/R26/C1/P1"
+  },
+  {
+   "label": "總經理",
+   "type": "text",
+   "at": "T1/R28/C1"
+  },
+  {
+   "label": "CE",
+   "type": "text",
+   "at": "T1/R29/C4"
+  },
+  {
+   "label": "品保",
+   "type": "text",
+   "at": "T1/R29/C5"
+  },
+  {
+   "label": "市購",
+   "type": "text",
+   "at": "T1/R30/C6"
+  },
+  {
+   "label": "電子製程",
+   "type": "group",
+   "children": [
+    {
+     "label": "製程",
+     "type": "text",
+     "at": "T1/R30/C11"
+    },
+    {
+     "label": "生管",
+     "type": "text",
+     "at": "T1/R30/C12"
+    }
+   ]
+  },
+  {
+   "label": "光宏",
+   "type": "text",
+   "at": "T1/R29/C13"
+  },
+  {
+   "label": "電配",
+   "type": "text",
+   "at": "T1/R30/C16"
+  },
+  {
+   "label": "倉管",
+   "type": "text",
+   "at": "T1/R29/C18"
+  },
+  {
+   "label": "機設",
+   "type": "text",
+   "at": "T1/R30/C20"
+  },
+  {
+   "label": "技管",
+   "type": "text",
+   "at": "T1/R30/C22"
+  },
+  {
+   "label": "主管",
+   "type": "text",
+   "at": "T1/R29/C23"
+  },
+  {
+   "label": "審查",
+   "type": "text",
+   "at": "T1/R29/C27"
+  },
+  {
+   "label": "修改",
+   "type": "text",
+   "at": "T1/R29/C30"
+  }
+ ]
+}

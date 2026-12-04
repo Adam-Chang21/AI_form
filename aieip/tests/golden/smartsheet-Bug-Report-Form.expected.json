@@ -1,0 +1,119 @@
+{
+ "template": "smartsheet-Bug-Report-Form.xlsx",
+ "source": "template/collected/smartsheet/IC-Bug-Report-Form-Template-10591.xlsx",
+ "description": "Bug Report Form（Smartsheet 範本，Excel）。兩欄排列（B、D 欄寬，C、E 為窄欄）：標籤在上、填寫格在下一列，再下一列是間隔列；FREQUENCY、PRIORITY 標籤右邊的窄欄印有「X」（欄標題：在此打 X），下面四列為選項，勾選格在選項右邊的窄欄。Disclaimer 工作表不是欄位。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "勾選格與選項文字分在不同格時，at 為第一個選項的勾選格"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.08,
+   "recall": 0.12
+  }
+ },
+ "fields": [
+  {
+   "label": "SUBMITTED BY",
+   "type": "text",
+   "at": "S1/T1/R3/C1"
+  },
+  {
+   "label": "DATE",
+   "type": "date",
+   "at": "S1/T1/R3/C3"
+  },
+  {
+   "label": "ISSUE TITLE",
+   "type": "text",
+   "at": "S1/T1/R6/C1"
+  },
+  {
+   "label": "FILE ATTACHMENT(S)",
+   "type": "text",
+   "at": "S1/T1/R6/C3"
+  },
+  {
+   "label": "REPRODUCIBILITY  ex. 3 out of 10 times",
+   "type": "text",
+   "at": "S1/T1/R9/C1"
+  },
+  {
+   "label": "TIME OF OCCURRENCE",
+   "type": "text",
+   "at": "S1/T1/R9/C3"
+  },
+  {
+   "label": "EXACT URL",
+   "type": "text",
+   "at": "S1/T1/R11/C1"
+  },
+  {
+   "label": "BUILD VERSION",
+   "type": "text",
+   "at": "S1/T1/R11/C3"
+  },
+  {
+   "label": "ACTION PERFORMED",
+   "type": "text",
+   "at": "S1/T1/R14/C1"
+  },
+  {
+   "label": "ERROR MESSAGE",
+   "type": "text",
+   "at": "S1/T1/R14/C3"
+  },
+  {
+   "label": "EXPECTED RESULT",
+   "type": "text",
+   "at": "S1/T1/R16/C1"
+  },
+  {
+   "label": "ACTUAL RESULT",
+   "type": "text",
+   "at": "S1/T1/R16/C3"
+  },
+  {
+   "label": "FREQUENCY",
+   "type": "choice",
+   "at": "S1/T1/R19/C2",
+   "options": [
+    "Every Time",
+    "Hardly Ever",
+    "Occasionally",
+    "Once"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "PRIORITY",
+   "type": "choice",
+   "at": "S1/T1/R19/C4",
+   "options": [
+    "Critical",
+    "High",
+    "Medium",
+    "Low"
+   ],
+   "multiple": false
+  },
+  {
+   "label": "STATUS DESCRIPTION",
+   "type": "text",
+   "at": "S1/T1/R25/C1"
+  },
+  {
+   "label": "FIXED BY",
+   "type": "text",
+   "at": "S1/T1/R25/C3"
+  }
+ ]
+}

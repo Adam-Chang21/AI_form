@@ -1,0 +1,137 @@
+{
+ "template": "requisition-form-05.docx",
+ "source": "template/collected/templatelab/requisition-form-05.docx",
+ "description": "研究採購申請（信件格式）。表格外段落以「標籤 :」加 tab 與底線排列；部分欄位有預填格式（UM.C/625/1/HIR/ ____）。信頭與收件地址為固定文字。",
+ "status": "草稿：由 Claude 依 Word 匯出的 PDF 版面擬定，待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.92,
+   "recall": 0.86
+  }
+ },
+ "fields": [
+  {
+   "label": "Date",
+   "type": "date",
+   "at": "P6"
+  },
+  {
+   "label": "Our Ref",
+   "type": "text",
+   "at": "P7"
+  },
+  {
+   "label": "PI’s Name",
+   "type": "text",
+   "at": "P16"
+  },
+  {
+   "label": "Faculty",
+   "type": "text",
+   "at": "P17"
+  },
+  {
+   "label": "Department",
+   "type": "text",
+   "at": "P18"
+  },
+  {
+   "label": "HIR Reference No",
+   "type": "text",
+   "at": "P19"
+  },
+  {
+   "label": "HIR Account No",
+   "type": "text",
+   "at": "P20"
+  },
+  {
+   "label": "Contact Person (name)",
+   "type": "text",
+   "at": "P21"
+  },
+  {
+   "label": "Contact Person (telephone number)",
+   "type": "text",
+   "at": "P21"
+  },
+  {
+   "label": "Delivery Address",
+   "type": "text",
+   "at": "P22"
+  },
+  {
+   "label": "E-procurement’s Reference No (if any)",
+   "type": "text",
+   "at": "P23"
+  },
+  {
+   "label": "明細表",
+   "type": "detail_table",
+   "at": "T1/R3/C1",
+   "children": [
+    {
+     "label": "No",
+     "type": "text"
+    },
+    {
+     "label": "Details",
+     "type": "text"
+    },
+    {
+     "label": "Quantity",
+     "type": "number"
+    },
+    {
+     "label": "Price (RM)",
+     "type": "number"
+    },
+    {
+     "label": "Total (RM)",
+     "type": "number"
+    },
+    {
+     "label": "Type of Purchase",
+     "type": "group",
+     "children": [
+      {
+       "label": "Research & Materials",
+       "type": "checkbox"
+      },
+      {
+       "label": "Maintenance & Repair",
+       "type": "checkbox"
+      },
+      {
+       "label": "Equipment",
+       "type": "checkbox"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "GRAND TOTAL",
+   "type": "number",
+   "at": "T1/R9/C5"
+  },
+  {
+   "label": "attaching quotation(s)",
+   "type": "number",
+   "at": "P30"
+  },
+  {
+   "label": "Principal Investigator (Signature & Stamp)",
+   "type": "text",
+   "at": "P34"
+  }
+ ]
+}

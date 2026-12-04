@@ -1,6 +1,6 @@
-# 表單範本建立階段 MVP 規格（v0.6）
+# 表單範本建立階段 MVP 規格（v0.7）
 
-本文件定義「表單範本建立階段」第一個可運作版本的範圍與實作細節，可獨立閱讀與實作。所有需要 LLM 的地方先以程式規則或人工輸入代替，並以 **【LLM-Hx】** 標記，之後依標記處接上模型。
+本文件定義「表單範本建立階段」第一個可運作版本的範圍與實作細節，可獨立閱讀與實作。需要 LLM 的地方以 **【LLM-Hx】** 標記。尚未接上模型的呼叫點先以程式規則或人工輸入代替，之後依標記處接上。
 
 ## 0. 背景與名詞
 
@@ -23,7 +23,7 @@
 | 表單種類 | 使用者上傳範本時為表單取名（例如「請假單」），名稱不可重複；一個表單種類對應一份範本 |
 | 驗收測試 | 以實際文件進行的驗收測試由使用者另行處理，不在本文件範圍內 |
 | 開發語言 | Python |
-| LLM | 之後將使用地端執行的 7B 等級模型（例如透過 Ollama）；本版不使用 |
+| LLM | 使用地端執行的小型模型（透過 Ollama，目前為 `qwen3.5:4b`，見 `docs/llm_design.md`）。只有模型、連線位址、標準答案已確定，其他都未確定 |
 | 前端 | 簡易介面即可，使用 Streamlit |
 
 ### 0.3 名詞
@@ -31,12 +31,12 @@
 |---|---|
 | 範本 | 使用者上傳的空白表單檔案 |
 | 表單種類 | 一種表單（例如「請假單」），包含名稱、範本原檔與欄位定義 |
-| Document IR | 文件中介表示（Intermediate Representation）。把 Word、Excel、PDF 等不同格式統一轉成「表格、儲存格、段落、文字」的共同結構，讓後續處理不必區分原始格式。與 MarkItDown 這類轉成 Markdown 的工具不同，Document IR 保留合併儲存格與精確位置，供程式定位使用 |
+| Document IR（文件樹） | 文件中介表示（Intermediate Representation）。把 Word、Excel、PDF 等不同格式統一轉成一棵樹：文件 →（工作表／頁）→ 表格 → 列 → 儲存格 →（段落｜巢狀表格），讓後續處理不必區分原始格式。每個節點有路徑（例如 `T1/R2/C3/P2`），欄位的位置就是路徑。與 MarkItDown 這類轉成 Markdown 的工具不同，Document IR 保留合併儲存格與精確位置，供程式定位使用 |
 | 啟發式規則 | 依經驗歸納出的判斷規則，例如「標籤旁邊的空白格就是填寫格」。速度快、不需要 LLM，大多數情況正確，但遇到特殊排版可能誤判，因此需要使用者覆核 |
 | 欄位候選 | 啟發式規則偵測出、尚未經使用者確認的欄位 |
-| Form Schema | 表單結構。經使用者覆核確認後的欄位定義，包含每個欄位的名稱、型別、選項、是否必填與在範本中的位置 |
+| Form Schema（欄位樹） | 表單結構。經使用者覆核確認後的欄位定義，是一棵樹：群組（例如「收件者」）底下是欄位（例如「公司名稱」）。每個欄位有標籤（範本上的原文）、型別、選項、是否必填與在範本中的位置 |
 | 覆核 | 使用者檢視系統偵測結果，並修正、新增或刪除欄位的步驟 |
-| 【LLM-Hx】 | 預留給 LLM 的介面位置（H1～H4），見第 9 節 |
+| 【LLM-Hx】 | 預留給 LLM 的介面位置（H2～H4），見第 9 節 |
 
 ## 1. 範圍
 
@@ -50,9 +50,8 @@
 ### 1.2 本版不做
 | 項目 | 處理方式 |
 |---|---|
-| 所有 LLM 功能 | 以程式規則或人工輸入代替，標記【LLM-Hx】 |
+| 尚未接上模型的 LLM 功能 | 以程式規則或人工輸入代替，標記【LLM-Hx】 |
 | 審核規則的建立 | 後續版本 |
-| 掃描版 PDF（沒有文字層） | 上傳時偵測並提示「此 PDF 為掃描檔，目前不支援」 |
 | 非 Office 匯出的 PDF | 不特別處理，仍可上傳，但偵測效果不保證 |
 | 審核階段（取值、檢查、結果） | 後續版本 |
 | 以實際文件進行的驗收測試 | 由使用者另行處理 |
@@ -98,7 +97,7 @@ aieip/
       table_rules.py     # 表格型偵測規則
       inline_rules.py    # 行內樣式偵測規則（底線、□、年月日）
       type_infer.py      # 型別推斷
-      llm_hooks.py       # 【LLM-H1～H4】的預留介面，本版為空實作
+      llm_hooks.py       # 【LLM-H2～H4】的呼叫點
     schema.py            # Form Schema 資料模型與驗證
     store.py             # SQLite 存取
   app/
@@ -129,49 +128,57 @@ store.save_form_type(name, template_bytes, schema) / load / list / delete
 
 ## 4. Document IR
 
-### 4.1 資料模型
+### 4.1 資料模型（文件樹）
+
+```
+文件 →（Excel：工作表；PDF：頁）→ 表格 → 列 → 儲存格 →（段落｜巢狀表格）；表格外是段落
+```
 
 ```python
 BBox = tuple[float, float, float, float]   # (x0, top, x1, bottom)，單位為 PDF point
 
+class Paragraph(BaseModel):
+    text: str
+    page: int | None = None          # PDF 專用
+    bbox: BBox | None = None         # PDF 專用
+    blank_spans: list[BlankSpan] = []    # PDF 專用，見 4.4.4
+    char_x: list[tuple[float, float]] = []   # PDF 專用：每個字元的 x 範圍
+    path: str                        # 例如 P5、T1/R2/C3/P2
+
 class Cell(BaseModel):
-    row: int                 # 0 起算，以展開後的格線為準
-    col: int
-    rowspan: int = 1
-    colspan: int = 1
-    text: str                # 原始文字（保留換行）
-    paragraphs: list[str]    # 儲存格內的段落，供行內偵測使用
-    bbox: BBox | None = None # PDF 專用
+    row: int; col: int               # 0 起算，以展開後的格線為準（只存合併區域的起點儲存格）
+    rowspan: int = 1; colspan: int = 1
+    children: list[Paragraph | Table]    # 段落與巢狀表格，依文件順序
+    bbox: BBox | None = None         # PDF 專用
+    path: str                        # 例如 T1/R2/C3
+    # 唯讀：paragraphs（段落文字，去掉尾端空段落）、trailing_blank、text、nested
+
+class Row(BaseModel):
+    row: int; height: float | None; cells: list[Cell]; path: str     # 例如 T1/R2
 
 class Table(BaseModel):
-    kind: Literal["table"] = "table"
-    index: int               # 文件中第幾個區塊
-    n_rows: int
-    n_cols: int
-    cells: list[Cell]        # 只存每個合併區域的左上角儲存格
-    sheet_name: str | None = None   # Excel 專用
-    page: int | None = None         # PDF 專用，0 起算
-    bbox: BBox | None = None        # PDF 專用
+    n_rows: int; n_cols: int; rows: list[Row]
+    page: int | None = None; bbox: BBox | None = None      # PDF 專用
+    sheet_name: str | None = None                          # Excel 專用
+    path: str                        # 例如 T1、S1/T1、G1/T1、T1/R2/C3/T1（巢狀）
 
-class Paragraph(BaseModel):
-    kind: Literal["paragraph"] = "paragraph"
-    index: int
-    text: str
-    page: int | None = None         # PDF 專用
-    bbox: BBox | None = None        # PDF 專用
-    blank_spans: list[BlankSpan] = []   # PDF 專用，見 4.4.4
-
-class BlankSpan(BaseModel):          # PDF 中以線條繪製的填寫區
-    char_offset: int                 # 插入在段落文字的第幾個字元
-    bbox: BBox
+class Sheet(BaseModel): name: str; children: list[Table]           # Excel 工作表，路徑 S1
+class Page(BaseModel): number: int; children: list[Table | Paragraph]   # PDF 頁，路徑 G1
 
 class Document(BaseModel):
     source_format: Literal["docx", "xlsx", "pdf"]
-    blocks: list[Table | Paragraph]
-    warnings: list[str] = []         # 解析時的注意事項，顯示在覆核介面
+    children: list[Table | Paragraph | Sheet | Page]
+    warnings: list[str] = []
+    page_sizes: list[tuple[float, float]] = []   # PDF 專用
 ```
 
-另提供輔助方法：`table.cell_at(row, col)`（回傳涵蓋該座標的儲存格，處理合併）、`table.right_of(cell)`、`table.below(cell)`。
+- **路徑**：從 1 起算，同種類的兄弟節點各自編號；表格外的空白段落也算一段。欄（C）是合併後起點儲存格的格線欄號。
+- 輔助方法：
+  - `doc.resolve(path)`：由路徑找節點；`doc.where(path)`：所在的頂層區塊、表格、儲存格、格內第幾段。
+  - `doc.blocks`：頂層的內容區塊（表格與有文字的段落，工作表、頁攤平），偵測規則依這個順序走訪。
+  - `doc.tables()`：所有表格，含巢狀表格。
+  - `table.cell_at(row, col)`（處理合併）、`right_of`、`left_of`、`below`、`above`、`row_cells`。
+  - `describe_path(path)`：顯示文字，例如「表格 1 第 2 列第 3 欄 第 2 段」。
 
 ### 4.2 Word 解析（docx_parser.py）
 - 依文件順序走訪 `body` 下的 `w:p`（段落）與 `w:tbl`（表格），保持原始順序。
@@ -180,11 +187,12 @@ class Document(BaseModel):
   - 縱向合併：`w:vMerge w:val="restart"` 為起點，之後同欄的 `w:vMerge`（無 val 或 val="continue"）為延續，累加為 `rowspan`。
 - 底線格式：套用「底線」格式的空白字元（`w:u` 加在只含空白的文字段上），轉成等長的底線字元 `_`，讓行內規則 I1 能一致處理。這種寫法在 Word 範本中很常見，匯出 PDF 後會變成畫出來的線（見 4.4.4）。
 - 符號字型：以 Wingdings 等符號字型插入的方框（`w:sym` 或符號字型的私有區字元），依 `pdf_symbols.py` 的對照表轉成 `□`。
-- 巢狀表格：本版將內層表格的文字併入外層儲存格文字，不另外偵測；在偵測結果中加註「含巢狀表格，請人工確認」。
+- 巢狀表格：成為外層儲存格的子節點（真的子表格），偵測規則也會套用在巢狀表格上。
+- 表格外的空白段落也保留為節點（文件樹的段落編號包含空白段落）；偵測規則只看有文字的段落。
 - 頁首、頁尾、文字方塊：本版忽略。
 
 ### 4.3 Excel 解析（xlsx_parser.py）
-- 每個可見工作表轉成一個 Table，`sheet_name` 記錄工作表名稱；隱藏工作表略過。
+- 每個可見工作表轉成一個工作表節點，底下一個 Table，`sheet_name` 記錄工作表名稱；隱藏工作表略過。
 - 讀取 `ws.merged_cells.ranges` 取得合併範圍。
 - 儲存格值轉文字：日期依顯示格式轉成字串；數字保留原樣；公式取快取值（`data_only=True`），沒有快取值時保留公式字串並加註。
 - 去除工作表四周完全空白的列與欄，但保留**被框線包圍的空白格**（這往往是填寫格）。判斷方式：該格四邊中至少兩邊有框線。
@@ -238,7 +246,7 @@ PDF 與 Word、Excel 最大的不同是：**PDF 裡沒有「表格」或「儲�
    - 若該線位於某一行文字的基線附近（垂直距離 < 字高），且線的上方沒有文字，就把它記錄為該段落的 `BlankSpan`，`char_offset` 為線段起點在該行文字中的對應位置。
    - 行內偵測規則（5.4 的 I1）會把 `BlankSpan` 視同底線字元處理。
 3. **單獨的下框線**：Excel 中只設定下框線的儲存格，匯出後是一條孤立的水平線。若線的左側同一高度有文字（標籤），也視為 `BlankSpan` 處理。
-4. 段落依頁碼、再依 y 座標排序，與表格一起組成 `blocks`，保持閱讀順序。
+4. 每一頁是一個頁節點，頁內的表格與段落依 y 座標排序，保持閱讀順序。
 
 #### 4.4.5 核取方塊與符號字元（pdf_symbols.py）
 - `□`、`☐`：直接保留在文字中。
@@ -279,7 +287,7 @@ Document IR
   ├─ ③ 行內樣式規則（inline_rules.py）：表格內儲存格與表格外段落都要跑
   ├─ ④ 型別推斷（type_infer.py）
   ├─ ⑤ 合併與去重
-  └─ 【LLM-H1～H4】（本版跳過）
+  └─ ⑥ 問模型（勾選矩陣、規則不確定的欄位、能不能複選；【LLM-H2～H4】尚未接上的維持規則結果）
         ▼
   list[FieldCandidate]
 ```
@@ -311,7 +319,7 @@ Document IR
 | 規則代號 | 樣式 | 正規表達式（示意） | 產生 |
 |---|---|---|---|
 | I1 | 標籤＋底線或空白 | `(?P<label>[^：:\s_]{1,12})\s*[：:]\s*(?P<blank>[_＿]{2,}\|　{2,}\|\s{3,})`；PDF 另外將段落的 `BlankSpan` 視為底線 | 文字欄位，位置記錄段落與字元區段（PDF 另記錄 bbox） |
-| I2 | 勾選選項 | `[□☐○]\s*(?P<opt>[^□☐○\s]+)` 出現 ≥ 2 次 | 選項欄位；標籤取同一格或左側相鄰標籤格，取不到時取選項前的文字 |
+| I2 | 勾選選項 | 整格（或整段）文字先切題，再以和第一個框同字元的框切選項，其他字元的框為子選項（`detect/choice_rules.py`，見 docs/label_relations.md 第 9 點） | 選項欄位；標籤取第一個框前的文字（≤ 30 字），取不到時取左側相鄰標籤格、上一段短文字 |
 | I3 | 單一核取方塊 | `[□☐]` 只出現 1 次，例如「□ 本人已詳閱說明」 | 核取欄位 |
 | I4 | 日期 | `年\s*月\s*日`，或 `\s+/\s+/\s+` | 日期欄位；標籤取前方文字或左側標籤格 |
 | I5 | 其他（請說明） | 選項中含「其他」且後面接底線或括號空白 | 在選項欄位外，另產生一個文字欄位「（標籤）＿其他說明」 |
@@ -324,22 +332,31 @@ Document IR
 |---|---|
 | `date` | 日期、時間、期間、起日、迄日、生日 |
 | `number` | 金額、費用、單價、數量、天數、時數、合計、總計、小計、人數 |
-| `signature` | 簽章、簽名、簽核、核章、蓋章；「主管」「核准」若未接「意見」也歸為此類 |
+| `text`（簽核欄） | 簽章、簽名、簽核、核章、蓋章；「主管」「核准」若未接「意見」也算簽核欄。簽核欄是寫人名或簽字的地方，所以型別是文字，而且不標示型別不確定 |
 | `text`（附格式提示） | 電話、手機 → `phone`；Email、信箱 → `email`；身分證 → `tw_id` |
 | `text` | 其他 |
 
 - 推斷不到的型別一律設為 `text`，並將 `type_uncertain` 設為 `true`，覆核介面中以顏色標示。
-- **【LLM-H2】型別判斷**：之後對 `type_uncertain` 的欄位，把標籤與附近文字交給 LLM 判斷型別。本版由使用者在覆核時修正。
+- 英文標籤先看開頭：以日期或數量的詞開頭時就是日期或數字（Date of Approval、Total Approved Petty Cash）；其餘含簽核詞的標籤即使也含 Date（Requestor’s Signature / Date），仍然是簽核欄，型別是文字。
+- 2026-12-03 拿掉簽名型別：簽名欄併入文字。審核階段本來就把簽名當成文字處理，而簽名和文字的區分是規則和 LLM 最常出錯的地方，所以不再區分（docs/experiments/2026-12-03-remove-signature）。
+- **【LLM-H2】型別判斷**：待實驗。對 `type_uncertain` 的欄位，把標籤與附近文字交給 LLM 判斷型別；2026-11 兩輪實驗（只給文字、加上範本畫面）模型改錯都多於改對，目前不接上。本版由使用者在覆核時修正。
 
 ### 5.6 ⑤ 合併與去重
 - 同一個填寫位置被多條規則命中時，保留優先序較高的規則結果：T3 > I2 > I4 > T1 > T4 > I1 > T2 > I3。
-- 標籤重複（例如兩個「日期」）時，依出現順序在顯示名稱後加上「（2）」「（3）」，並在偵測依據中註明。
+- 標籤重複（例如兩個「日期」）時不改標籤：有上層標題就加一層上層節點區分（例如「電子製程」「機械製程」底下各一個「生管」），否則就是兩個同名節點，由欄位樹上的位置區分。
 - PDF 跨頁重複的表頭（4.4.3 第 6 步）不產生重複欄位。
-- **欄位代號（id）**：本版依出現順序產生 `f01`、`f02`……
-  - **【LLM-H1】欄位命名**：之後由 LLM 依標籤產生英文代號（例如 `applicant`、`start_date`）。代號只供系統內部使用，使用者看到的一律是標籤，因此本版用流水號不影響使用。
-- **必填**：本版預設全部為「否」，由使用者勾選。
-  - **【LLM-H4】必填建議**：之後由 LLM 依標籤與表單性質建議哪些欄位應為必填，使用者確認。
-- **【LLM-H3】遺漏欄位補偵測**：之後將 MarkItDown 轉出的文件文字與已偵測欄位清單交給 LLM，請它指出可能遺漏的欄位，以「建議新增」的方式出現在覆核介面。本版由使用者手動新增。對 Excel 匯出、沒有框線的 PDF 區域，這個功能的幫助最明顯。
+- **層級**：偵測規則不把上層串進標籤，而是記在候選欄位的「上層」（`parents`），組 Form Schema 時成為欄位樹：
+  - 上層標題 → 群組，例如「收件者」底下的「公司名稱」；
+  - 二維表格（T5）→ 列標籤是群組、欄標題是欄位，例如「BOM」底下的「收受日」；
+  - 分組列（T9）→ 群組左側的勾選框就是群組節點，子標籤是它底下的欄位；
+  - 選項附帶的填寫區（I5）→ 選擇題底下的子節點，標籤是選項本身，例如「問題D」底下的「其他」；
+  - 日期起迄 → 群組底下的「起」「迄」；明細表的欄 → 明細表的子節點。
+- **欄位不另外命名**：欄位就是範本上的原文（標籤），不產生名稱或英文代號。
+- **欄位代號（id）**：依樹的順序產生流水號 `f01`、`f02`……（群組、明細表的欄也有）。流水號是後台的內部編號，建立後不變，審核規則用它指欄位；畫面不顯示，改顯示路徑文字（例如「收件者／公司名稱」）。
+- **必填**：由使用者勾選。
+  - **【LLM-H4】必填建議**：待實驗。由 LLM 依標籤與表單性質建議哪些欄位應為必填，使用者確認。
+- **【LLM-H3】遺漏欄位補偵測**：暫不做。
+- **標籤配對**（待實驗）：只用規則時，標籤配錯是最大宗的錯誤，例如少了上層標題、把示範值當成標籤。構想是位置由程式提供、在畫面上把候選標上編號，模型只從編號中選出標籤。見 `docs/llm_design.md` 第 4 節。
 
 ### 5.7 明細表（列數不固定的區塊）
 - 明細表指的是像費用報銷單「多筆費用明細」這類區塊：有一列表頭（日期、項目、金額……），下方有多列空白讓人逐筆填寫，填寫者也可能自行增減列數。
@@ -352,7 +369,7 @@ Document IR
 ```python
 class FieldCandidate(BaseModel):
     label: str
-    type: FieldType                    # text / number / date / choice / checkbox / signature / detail_table
+    type: FieldType                    # text / number / date / choice / checkbox / detail_table
     type_uncertain: bool = False
     format_hint: str | None = None     # phone / email / tw_id
     options: list[str] = []
@@ -360,17 +377,20 @@ class FieldCandidate(BaseModel):
     location: Location
     anchor: Anchor | None
     detected_by: str                   # 規則代號，例如 "T1"
-    note: str | None = None            # 例如「含巢狀表格，請人工確認」
-    children: list["FieldCandidate"] = []   # 明細表子欄位
+    note: str | None = None            # 例如「型別不確定」
+    children: list["FieldCandidate"] = []   # 明細表的欄
+    parents: list[Parent] = []         # 上層節點（由外到內），組樹時成為群組
+    label_node: str | None = None      # 標籤文字所在的位置（文件樹路徑）
+
+class Parent(BaseModel):
+    label: str                         # 例如「收件者」
+    node: str | None = None            # 上層標籤所在的位置
 
 class Location(BaseModel):
-    block: int                         # Document.blocks 的索引
-    row: int | None = None             # 表格才有
-    col: int | None = None
-    paragraph: int | None = None       # 儲存格內第幾段，或表格外段落
+    node: str | None = None            # 文件樹路徑：T1/R2/C3（整格）、T1/R2/C3/P2（格內一段）、P5（表格外段落）
     span: tuple[int, int] | None = None    # 行內樣式在段落中的字元區段
     page: int | None = None            # PDF 專用
-    bbox: BBox | None = None           # PDF 專用，填寫區在頁面上的範圍
+    bbox: BBox | None = None           # PDF 專用，填寫區在頁面上的範圍；PDF 手動框選的區域可以沒有 node
 
 class Anchor(BaseModel):
     label_text: str
@@ -380,68 +400,73 @@ class Anchor(BaseModel):
 - `location` 記錄填寫位置的精確座標。PDF 額外記錄頁碼與 bbox，供預覽標示，也供之後處理填好的 PDF 時，直接依座標範圍取出填寫的文字。
 - `anchor` 記錄「從哪個標籤、往哪個方向找」。之後處理填好的文件時，若表格列數被增減導致座標偏移，可以改用標籤重新定位。
 
-## 6. Form Schema
+## 6. Form Schema（欄位樹）
 
 ```python
 class Field(BaseModel):
-    id: str                  # 本版為 f01、f02…（【LLM-H1】之後改為英文代號）
-    label: str
-    type: FieldType
+    id: str                  # 流水號 f01、f02…：後台內部編號，審核規則用它；畫面不顯示
+    label: str               # 範本上的原文
+    type: FieldType | Literal["group"]   # 群組只有標籤，位置可有可無
     format_hint: str | None
     options: list[str] = []
     multiple: bool = False
     required: bool = False
-    location: Location
+    location: Location | None
+    label_node: str | None   # 標籤所在的位置
     anchor: Anchor | None
     detected_by: str         # 規則代號，或 "manual"（使用者手動新增）
-    children: list["Field"] = []
+    enabled: bool = True     # 覆核時是否採用；儲存時只留啟用的節點
+    children: list["Field"] = []   # 群組的成員、明細表的欄、選擇題「其他」的說明
 
 class FormSchema(BaseModel):
-    schema_version: int = 1
+    schema_version: int = 2  # 載入其他版本時報錯，請使用者重新上傳
     name: str
     source_format: Literal["docx", "xlsx", "pdf"]
     source_filename: str
-    fields: list[Field]
+    fields: list[Field]      # 樹的第一層
 ```
+
+- **組樹**（`build_tree`）：偵測結果依文件順序放進樹；上層標籤與位置相同的合併成同一個群組；上層正好是另一個欄位（選擇題、勾選框群組）時掛在那個欄位底下。
+- **路徑文字**：上層標籤以「／」連接，例如「收件者／公司名稱」，用於畫面與審核規則的顯示，不儲存。
 
 `validate_schema` 檢查項目：
 - 表單名稱不可空白，且不可與其他表單種類重複。
-- 每個欄位的標籤不可空白；id 不可重複。
-- `choice` 型別至少要有 2 個選項。
-- `detail_table` 至少要有 1 個子欄位。
-- 位置必須存在於 Document IR 中（防止手動輸入錯誤座標）；PDF 手動框選的 bbox 必須在頁面範圍內。
+- 每個節點的標籤不可空白；id 不可重複。同名欄位不算錯（由樹上的位置區分）。
+- `choice` 型別至少要有 2 個選項；`detail_table` 至少要有 1 個子欄位；群組底下至少要有 1 個節點。
+- 欄位的位置必須存在於文件樹中（防止手動輸入錯誤位置）；PDF 手動框選的 bbox 必須在頁面範圍內。錯誤訊息以路徑文字標示是哪個節點。
 
 ## 7. 欄位覆核介面
 
 ### 7.1 版面
 - **左側：範本預覽**（`preview.py`）
-  - **Word、Excel**：依 Document IR 以 HTML 重繪表格與段落，保留合併儲存格。每個儲存格角落顯示座標，例如「T1-R2-C3」（表格 1、第 2 列、第 3 欄），方便手動新增欄位時填寫位置。
-  - **PDF**：將每一頁轉成圖片（`pdfplumber` 的 `page.to_image()`，底層為 `pypdfium2`），在圖片上以半透明框標示每個欄位的 bbox 與編號；可切換顯示「重建出的表格格線」，方便判斷問題出在表格重建還是欄位判斷。
-  - 已偵測的填寫位置以底色或框線標示，並顯示欄位編號；型別不確定的欄位用另一種顏色。
-- **右側：欄位編輯表格**（`st.data_editor`）
+  - **Word、Excel**：依文件樹以 HTML 重繪表格（含巢狀表格）與段落，保留合併儲存格。每個儲存格角落顯示路徑，例如「T1/R2/C3」。
+  - **PDF**：將每一頁轉成圖片（`pdfplumber` 的 `page.to_image()`，底層為 `pypdfium2`），在圖片上以半透明框標示每個欄位的 bbox 與標籤；可切換顯示「重建出的表格格線」，方便判斷問題出在表格重建還是欄位判斷。
+  - 已偵測的填寫位置以底色或框線標示，並顯示欄位標籤；型別不確定的欄位用另一種顏色。
+- **右側左邊：欄位樹**：每個節點一行，依層級縮排，可展開收合（再點一次已選取的節點）；停用的節點以刪除線顯示，🟠 為型別不確定。
+- **右側右邊：選取節點的編輯區**：
 
-| 欄位 | 可編輯 | 說明 |
-|---|---|---|
-| 編號 | 否 | 對應預覽中的編號 |
-| 啟用 | 是 | 取消勾選代表誤判，儲存時不納入 |
-| 標籤 | 是 | |
-| 型別 | 是 | 下拉選單 |
-| 格式 | 是 | 下拉選單：無、電話、Email、身分證 |
-| 選項 | 是 | 以頓號或逗號分隔；僅 `choice` 型別使用 |
-| 多選 | 是 | 僅 `choice` 型別使用 |
-| 必填 | 是 | |
-| 位置 | 否 | 例如「T1-R2-C3」；PDF 顯示為「第 1 頁 T1-R2-C3」或「第 1 頁 段落 5」 |
-| 偵測依據 | 否 | 例如「T1：標籤右側空白格」「手動新增」 |
-| 備註 | 否 | 例如「型別不確定」「含巢狀表格」 |
+| 項目 | 說明 |
+|---|---|
+| 啟用 | 關閉代表誤判；儲存時不納入（連同底下的節點） |
+| 標籤 | 範本上的原文 |
+| 型別 | 下拉選單，含「群組」 |
+| 格式 | 下拉選單：無、電話、Email、身分證（群組沒有） |
+| 選項、可複選 | 僅選項型別 |
+| 必填 | 群組沒有 |
+| 上層 | 下拉選單（路徑文字）；改了就把這個節點連同底下的節點搬過去 |
+| 位置、偵測依據、備註 | 唯讀顯示；位置可在「設定位置」中修改 |
 
-- 明細表以一列呈現，點選後在下方展開子欄位編輯表格。
+- 按鈕：「➕ 子節點」「➕ 同層節點」「🗑️ 刪除」（連同底下的節點）。
+- **版面**：預覽框與欄位樹都以視窗高度為準（在框內捲動）；左右並排時預覽固定在畫面上。Word、Excel 預覽預設「符合寬度」，可關閉後自行縮放。
+- **預覽與欄位樹對應**：滑鼠移到預覽中的欄位時，預覽上框起該欄位，欄位樹上對應的節點加上紅框並捲到看得見的位置；點一下就選取該節點。
 - 解析時的注意事項（`Document.warnings`）顯示在頁面上方，例如「此頁有大範圍沒有框線的區域，可能有欄位未被偵測，建議上傳原始 Excel 檔」。
-- 【LLM-H3】接上後，「建議新增」的欄位會以另一個區塊列出，可一鍵加入。
+- 【LLM-H3】遺漏欄位補偵測暫不做（見 5.6），漏抓的欄位由使用者手動新增。
 
-### 7.2 手動新增欄位
-- 按「新增欄位」，填寫標籤、型別，以及位置：
-  - **Word、Excel，以及 PDF 中已重建的表格**：從下拉選單選擇表格、列、欄，或選擇段落。
-  - **PDF 中沒有被重建成表格的區域**：選擇頁碼，再輸入或調整一個矩形範圍（以預覽圖上的座標表示）。Streamlit 原生元件無法直接在圖片上拖拉框選，本版先以數字輸入搭配即時預覽；若需要拖拉框選，可另行評估第三方元件。
+### 7.2 手動新增欄位與設定位置
+- 在樹上選一個節點，按「➕ 子節點」或「➕ 同層節點」新增，再編輯標籤、型別。明細表的子節點沿用明細表的位置。
+- 位置在「📍 設定位置」中設定：
+  - **Word、Excel，以及 PDF 中已重建的表格**：依序選擇表格（含巢狀表格）、列、欄、格內段落（或整格），或選擇表格外的段落。
+  - **PDF 中沒有被重建成表格的區域**：選擇頁碼，再輸入一個矩形範圍（以預覽圖上的座標表示，預覽中以紅框顯示）。Streamlit 原生元件無法直接在圖片上拖拉框選，本版先以數字輸入搭配即時預覽。
 - 系統依位置自動推算 `anchor`（取該位置左側或上方最近的 `label` 儲存格或文字）。
 
 ### 7.3 儲存
@@ -464,22 +489,41 @@ CREATE TABLE form_types (
 );
 ```
 
+- `schema_json` 存整棵欄位樹（只含啟用的節點）。清單頁的欄位數只算欄位，不算群組。
 - Document IR 不另外儲存，需要時由 `template_blob` 重新解析，避免解析邏輯更新後資料不一致。
+- 2026-11-25 改成樹狀結構時，舊的資料（欄位定義版本 1）不轉換，請重新上傳範本。
 - 審核規則等其他資料表，在後續版本新增。
 
 ## 9. LLM 預留介面總表
 
-| 代號 | 用途 | 位置 | 本版替代方式 | 接上後的輸入與輸出 |
-|---|---|---|---|---|
-| LLM-H1 | 欄位英文代號命名 | `detect/llm_hooks.py` → `suggest_field_ids()` | 流水號 `f01`… | 輸入：標籤清單；輸出：代號清單 |
-| LLM-H2 | 不確定欄位的型別判斷 | `detect/llm_hooks.py` → `infer_types()` | 預設 `text`，使用者修正 | 輸入：標籤與附近文字；輸出：型別、格式提示 |
-| LLM-H3 | 遺漏欄位補偵測 | `detect/llm_hooks.py` → `find_missing_fields()` | 使用者手動新增 | 輸入：MarkItDown 文字＋已偵測欄位；輸出：建議新增的欄位與位置 |
-| LLM-H4 | 必填建議 | `detect/llm_hooks.py` → `suggest_required()` | 預設不必填，使用者勾選 | 輸入：表單名稱＋欄位清單；輸出：建議必填的欄位 |
+設計細節、實驗方式與紀錄見 `docs/llm_design.md`；所有實驗的總筆記見 `docs/experiments/README.md`。模型一律用 qwen3.5（目前為 `qwen3.5:4b`）。
+已確定的只有模型、連線位址（`http://127.0.0.1:11434`）與標準答案；以下其他內容都是目前的做法，未確定。
 
-- 四個函式本版都存在，但直接回傳「不做任何修改」的結果，讓主流程不需要因為接上 LLM 而改動。
-- 透過設定檔 `config.toml` 的 `llm.enabled = false` 控制；接上模型後改為 `true`。
+**已接上**（`aieip/core/llm/`，問法是目前實驗中最好的，仍可再實驗）：
+
+| 用途 | 何時問 | 模型回答 | 程式套用 |
+|---|---|---|---|
+| 勾選矩陣 | 表格同一列有 2 個以上空白格，且欄標題不是成對選項（需／不需等由規則直接合併） | 是否為同一題的選項 | 是：合併成一個選擇欄位 |
+| 規則不確定的欄位 | 每個低信心候選 | 是否為要填寫的欄位 | 是：改為啟用。問法待重比（是非題、附內容、理由在前），結果出來前維持是非題 |
+| 能不能複選 | 規則判定、有 2 個以上選項的選擇題 | 是否可複選 | 和規則不同時改掉 |
+
+**預留介面**：
+
+| 代號 | 用途 | 位置 | 狀態 | 本版替代方式 | 接上後的輸入與輸出 |
+|---|---|---|---|---|---|
+| LLM-H2 | 不確定欄位的型別判斷 | `detect/llm_hooks.py` → `infer_types()` | 待實驗（兩輪實驗改錯都多於改對） | 預設 `text`，使用者修正 | 輸入：標籤與附近文字；輸出：型別、格式提示 |
+| LLM-H3 | 遺漏欄位補偵測 | `detect/llm_hooks.py` → `find_missing_fields()` | 暫不做 | 使用者手動新增 | — |
+| LLM-H4 | 必填建議 | `detect/llm_hooks.py` → `suggest_required()` | 待實驗 | 預設不必填，使用者勾選 | 輸入：表單名稱＋欄位清單；輸出：建議必填的欄位 |
+
+**其他待實驗**：
+- 標籤配對：見 5.6。
+- 範本畫面：除了文字之外再給模型看範本畫面。目前只對「規則不確定的欄位」小幅有幫助（31 題多對 3 題），輸入 tokens 多 4～15 倍；Word 範本要先用本機 Word 匯出 PDF 才有畫面。證明有幫助後，才把「Word 轉圖片」列入開發。
+
+- 欄位不另外命名（原本的 LLM-H1 欄位英文代號已取消）：欄位就是範本上的原文，審核規則用流水號指欄位。
+- 三個預留函式本版都存在，但直接回傳「不做任何修改」的結果，讓主流程不需要因為接上 LLM 而改動。
+- 模型連不上、逾時、模型不存在，或一份範本的所有題目合計超過時限時，偵測直接報錯（`LLMUnavailableError`），上傳頁顯示錯誤訊息，不建立欄位草稿；使用者排除問題（例如啟動 Ollama）後重新上傳。單題回應格式錯誤不算連不上，該題保留規則結果。
 - 所有 LLM 的建議都只是「草稿」，一律經由覆核介面讓使用者確認。
-- 接上時的注意事項：7B 模型能力有限，每次呼叫只處理小而明確的任務，輸出以 JSON Schema 限制格式，並用 Pydantic 驗證；驗證失敗時重試或保留本版的替代結果。
+- 目前的做法：每次呼叫只處理小而明確的任務（是非題，或從程式列出的候選中選一個；不讓模型產生位置），輸出以 JSON Schema 限制格式；回應格式錯誤時該題保留規則結果，不重試。
 
 ## 10. 單元測試
 
@@ -501,12 +545,8 @@ CREATE TABLE form_types (
 | 4 | PDF 解析器（前置檢查、線條整理、表格重建、底線、符號字元） | PDF 轉成 IR，沿用同一套偵測規則，通過 PDF 單元測試 |
 | 5 | Form Schema、驗證、SQLite 儲存 | 可存取表單種類 |
 | 6 | Streamlit 三個頁面與範本預覽（含 PDF 頁面圖片預覽） | 可完整操作建立流程 |
-| 7 | LLM 預留介面與設定檔 | 介面就位，預設關閉 |
+| 7 | LLM 介面與設定檔 | 介面就位 |
 
 PDF 安排在偵測規則完成之後，是因為三種格式共用同一套偵測規則，先在結構明確的 Word、Excel 上把規則做穩，PDF 只需處理解析的部分。
 
 相依套件：`python-docx`、`openpyxl`、`lxml`、`pdfplumber`（內含 `pypdfium2`，供頁面轉圖片）、`pypdf`（讀取 AcroForm）、`pydantic`、`streamlit`、`pytest`；`markitdown` 在【LLM-H3】接上時才需要。
-
-## 12. 待確認事項
-1. 明細表：範本中是否會出現？若不會，T3 規則與 `detail_table` 型別可先不做。
-2. 一種表單是否可能有多個版本的範本（例如新舊版請假單並存）？本版假設一個表單種類對應一份範本。

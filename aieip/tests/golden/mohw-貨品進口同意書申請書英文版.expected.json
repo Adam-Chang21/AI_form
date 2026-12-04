@@ -1,0 +1,565 @@
+{
+ "template": "mohw-貨品進口同意書申請書英文版.docx",
+ "source": "template/collected/mohw/貨品進口同意書申請書(英文版)_0000907000.docx",
+ "description": "貨品進口同意書申請書（英文版，衛福部）。三頁同版面的主表（Page 1 申請、Page 2 申請人聲明、Page 3 資訊），各有頁數表、申請人等標籤格本身書寫（右側另有方格）、品項表頭＋一列、Remarks、核發日期等；接著兩張續頁、背頁的證號與 10 列銷售紀錄明細表。Page 1 的 Remarks 有 □ 選項；Page 2、3 的 Remarks 各行前的 □ 是 Word 清單的項目符號（解析器讀得到），列為複選。",
+ "status": "草稿：由 Claude 依文件樹擬定（未匯出 PDF 對照版面），待使用者核對",
+ "conventions": [
+  "fields 是欄位樹：群組節點只有 label 與 children（type 為 group）；標籤只寫範本上的原文，層級由樹表示",
+  "at：文件樹路徑，例如 T1/R1/C15/P2（第 1 個表格第 1 列第 15 欄的第 2 段）、P5（表格外第 5 段，空白段落也算）；整格時不寫段（T1/R2/C7）。可寫成清單，第一個為主要位置",
+  "表格欄位的 at 為填寫區所在的儲存格；填寫區與標籤同格時為標籤格；簽名線在上、標籤在下時為簽名線所在處",
+  "同名欄位以上層標題或區塊名稱區分（上層是群組，例如「收件者」底下的「姓名」）；沒有上層標題時就是兩個同名節點，由樹上的位置區分",
+  "明細表沒有標題時標籤為「明細表」",
+  "填寫區只在文字方塊或繪圖物件中的欄位不列入（解析器不支援這兩種物件）",
+  "必填記號「*」不寫進標籤，記為 required: true",
+  "表頭下只有一列空白時，每欄是一個欄位（上層是表頭上方的區塊標題）；兩列以上空白才是明細表",
+  "標籤格本身留有書寫空間、沒有相鄰空白格時，at 為標籤格",
+  "頁數格「Total Page(s)」「Page no.」標籤與數字寫在同一格",
+  "標籤去除項目編號（⑦、⑧）",
+  "同一張表在多頁重複時，以頁標題為群組"
+ ],
+ "baseline": {
+  "rules_only": {
+   "precision": 0.66,
+   "recall": 0.52
+  }
+ },
+ "fields": [
+  {
+   "label": "Page 1: Investigation report",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Page(s)",
+     "type": "number",
+     "at": "T1/R1/C3"
+    },
+    {
+     "label": "Page no.",
+     "type": "number",
+     "at": "T1/R1/C4"
+    },
+    {
+     "label": "Applicant",
+     "type": "text",
+     "at": "T2/R1/C1"
+    },
+    {
+     "label": "Country of origin",
+     "type": "text",
+     "at": [
+      "T2/R1/C6",
+      "T2/R2/C6"
+     ]
+    },
+    {
+     "label": "Unified code",
+     "type": "text",
+     "at": "T2/R3/C1"
+    },
+    {
+     "label": "Shipping port",
+     "type": "text",
+     "at": [
+      "T2/R3/C6",
+      "T2/R4/C6"
+     ]
+    },
+    {
+     "label": "Address and Tel. No.",
+     "type": "text",
+     "at": "T2/R5/C1"
+    },
+    {
+     "label": "Selling Country",
+     "type": "text",
+     "at": [
+      "T2/R5/C6",
+      "T2/R6/C6"
+     ]
+    },
+    {
+     "label": "Item",
+     "type": "number",
+     "at": "T2/R8/C1"
+    },
+    {
+     "label": "Description of Commodities Spec. and Brand or Maker, etc.",
+     "type": "text",
+     "at": "T2/R8/C2"
+    },
+    {
+     "label": "C.C.C.Code",
+     "type": "text",
+     "at": "T2/R8/C3"
+    },
+    {
+     "label": "Q’ty",
+     "type": "number",
+     "at": "T2/R8/C5"
+    },
+    {
+     "label": "Unit",
+     "type": "text",
+     "at": "T2/R8/C6"
+    },
+    {
+     "label": "Certificate No.",
+     "type": "text",
+     "at": "T2/R9/C3"
+    },
+    {
+     "label": "Issue Date",
+     "type": "date",
+     "at": "T2/R11/C3"
+    },
+    {
+     "label": "Expiration Date",
+     "type": "date",
+     "at": "T2/R13/C3"
+    },
+    {
+     "label": "Signature of Applicant",
+     "type": "text",
+     "at": "T2/R15/C3"
+    },
+    {
+     "label": "Document no.",
+     "type": "text",
+     "at": "T2/R16/C4"
+    },
+    {
+     "label": "Date received",
+     "type": "date",
+     "at": "T2/R16/C4"
+    },
+    {
+     "label": "Remarks",
+     "type": "choice",
+     "at": "T2/R9/C1/P2",
+     "options": [
+      "personal use",
+      "Inspection and registration",
+      "Cosmetics",
+      "Clinical test medication",
+      "Low volume hospital import",
+      "Self used raw material",
+      "imported organ or tissue(for transplant)",
+      "imported organ or tissue(for research)",
+      "government imported preventative vaccination"
+     ],
+     "multiple": true,
+     "children": [
+      {
+       "label": "Inspection and registration",
+       "type": "choice",
+       "at": "T2/R9/C1/P3",
+       "options": [
+        "Medicine and medical instruments"
+       ],
+       "multiple": false
+      },
+      {
+       "label": "auth.no.",
+       "type": "text",
+       "at": "T2/R9/C1/P7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Page 2: Applicant declaration",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Page(s)",
+     "type": "number",
+     "at": "T3/R1/C3"
+    },
+    {
+     "label": "Page no.",
+     "type": "number",
+     "at": "T3/R1/C4"
+    },
+    {
+     "label": "Applicant",
+     "type": "text",
+     "at": "T4/R1/C1"
+    },
+    {
+     "label": "Country of origin",
+     "type": "text",
+     "at": [
+      "T4/R1/C6",
+      "T4/R2/C6"
+     ]
+    },
+    {
+     "label": "Unified code",
+     "type": "text",
+     "at": "T4/R3/C1"
+    },
+    {
+     "label": "Shipping port",
+     "type": "text",
+     "at": [
+      "T4/R3/C6",
+      "T4/R4/C6"
+     ]
+    },
+    {
+     "label": "Address and Tel. No.",
+     "type": "text",
+     "at": "T4/R5/C1"
+    },
+    {
+     "label": "Country of seller",
+     "type": "text",
+     "at": [
+      "T4/R5/C6",
+      "T4/R6/C6"
+     ]
+    },
+    {
+     "label": "Item",
+     "type": "number",
+     "at": "T4/R8/C1"
+    },
+    {
+     "label": "Description of Commodities Spec. and Brand or Maker, etc.",
+     "type": "text",
+     "at": "T4/R8/C2"
+    },
+    {
+     "label": "C.C.C.Code",
+     "type": "text",
+     "at": "T4/R8/C3"
+    },
+    {
+     "label": "Q’ty",
+     "type": "number",
+     "at": "T4/R8/C5"
+    },
+    {
+     "label": "Unit",
+     "type": "text",
+     "at": "T4/R8/C6"
+    },
+    {
+     "label": "Issue Date",
+     "type": "date",
+     "at": "T4/R11/C3"
+    },
+    {
+     "label": "Expiration Date",
+     "type": "date",
+     "at": "T4/R13/C3"
+    },
+    {
+     "label": "Approving Agency Signature",
+     "type": "text",
+     "at": "T4/R15/C3"
+    },
+    {
+     "label": "Document no.",
+     "type": "text",
+     "at": "T4/R19/C4"
+    },
+    {
+     "label": "Date received",
+     "type": "date",
+     "at": "T4/R19/C4"
+    },
+    {
+     "label": "Remarks",
+     "type": "choice",
+     "at": "T4/R9/C1/P2",
+     "options": [
+      "Personally responsible for product effects and safety",
+      "Product can not be sold",
+      "Product can not be used clinically",
+      "Product limited to single packaging",
+      "Authorized for partial import",
+      "Use when other types are authorized",
+      "This authorization is limited for one use",
+      "This authorization is for multiple use",
+      "After import, the complete test of this batch of products will be inspected within 3 months."
+     ],
+     "multiple": true
+    }
+   ]
+  },
+  {
+   "label": "Page 3: information",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Page(s)",
+     "type": "number",
+     "at": "T5/R1/C3"
+    },
+    {
+     "label": "Page no.",
+     "type": "number",
+     "at": "T5/R1/C4"
+    },
+    {
+     "label": "Applicant",
+     "type": "text",
+     "at": "T6/R1/C1"
+    },
+    {
+     "label": "Country of origin",
+     "type": "text",
+     "at": [
+      "T6/R1/C6",
+      "T6/R2/C6"
+     ]
+    },
+    {
+     "label": "Unified code",
+     "type": "text",
+     "at": "T6/R3/C1"
+    },
+    {
+     "label": "Shipping port",
+     "type": "text",
+     "at": [
+      "T6/R3/C6",
+      "T6/R4/C6"
+     ]
+    },
+    {
+     "label": "Address and Tel. No.",
+     "type": "text",
+     "at": "T6/R5/C1"
+    },
+    {
+     "label": "Selling Country",
+     "type": "text",
+     "at": [
+      "T6/R5/C6",
+      "T6/R6/C6"
+     ]
+    },
+    {
+     "label": "Item",
+     "type": "number",
+     "at": "T6/R8/C1"
+    },
+    {
+     "label": "Description of Commodities Spec. and Brand or Maker, etc.",
+     "type": "text",
+     "at": "T6/R8/C2"
+    },
+    {
+     "label": "C.C.C.Code",
+     "type": "text",
+     "at": "T6/R8/C3"
+    },
+    {
+     "label": "Q’ty",
+     "type": "number",
+     "at": "T6/R8/C5"
+    },
+    {
+     "label": "Unit",
+     "type": "text",
+     "at": "T6/R8/C6"
+    },
+    {
+     "label": "Issue Date",
+     "type": "date",
+     "at": "T6/R11/C3"
+    },
+    {
+     "label": "Expiration Date",
+     "type": "date",
+     "at": "T6/R13/C3"
+    },
+    {
+     "label": "Approving Agency Signature",
+     "type": "text",
+     "at": "T6/R15/C3"
+    },
+    {
+     "label": "Document no.",
+     "type": "text",
+     "at": "T6/R19/C4"
+    },
+    {
+     "label": "Date received",
+     "type": "date",
+     "at": "T6/R19/C4"
+    },
+    {
+     "label": "Remarks",
+     "type": "choice",
+     "at": "T6/R9/C1/P2",
+     "options": [
+      "Personally responsible for product effects and safety",
+      "Product can not be sold",
+      "Product can not be used clinically",
+      "Product limited to single packaging",
+      "Authorized for partial import",
+      "Use when other types are authorized",
+      "This authorization is limited for one use",
+      "This authorization is for multiple use",
+      "After import, the complete test of this batch of products will be inspected within 3 months."
+     ],
+     "multiple": true
+    }
+   ]
+  },
+  {
+   "label": "Continuing Page from Application",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Page(s)",
+     "type": "number",
+     "at": "T8/R1/C3"
+    },
+    {
+     "label": "Page no.",
+     "type": "number",
+     "at": "T8/R1/C4"
+    },
+    {
+     "label": "Item",
+     "type": "number",
+     "at": "T9/R2/C1"
+    },
+    {
+     "label": "Description of Commodities Spec. and Brand or Maker, etc.",
+     "type": "text",
+     "at": "T9/R2/C2"
+    },
+    {
+     "label": "C.C.C. Code",
+     "type": "text",
+     "at": "T9/R2/C3"
+    },
+    {
+     "label": "Q’ty",
+     "type": "number",
+     "at": "T9/R2/C5"
+    },
+    {
+     "label": "Unit",
+     "type": "text",
+     "at": "T9/R2/C6"
+    },
+    {
+     "label": "Certificate No.",
+     "type": "text",
+     "at": "T9/R3/C1"
+    },
+    {
+     "label": "Document no.",
+     "type": "text",
+     "at": "T9/R3/C4"
+    },
+    {
+     "label": "Date received",
+     "type": "date",
+     "at": "T9/R4/C4"
+    }
+   ]
+  },
+  {
+   "label": "Continued Page for Import Certificate",
+   "type": "group",
+   "children": [
+    {
+     "label": "Total Page(s)",
+     "type": "number",
+     "at": "T11/R1/C3"
+    },
+    {
+     "label": "Page no.",
+     "type": "number",
+     "at": "T11/R1/C4"
+    },
+    {
+     "label": "Item",
+     "type": "number",
+     "at": "T12/R2/C1"
+    },
+    {
+     "label": "Description of Commodities Spec. and Brand or Maker, etc.",
+     "type": "text",
+     "at": "T12/R2/C2"
+    },
+    {
+     "label": "C.C.C. Code",
+     "type": "text",
+     "at": "T12/R2/C3"
+    },
+    {
+     "label": "Q’ty",
+     "type": "number",
+     "at": "T12/R2/C5"
+    },
+    {
+     "label": "Unit",
+     "type": "text",
+     "at": "T12/R2/C6"
+    },
+    {
+     "label": "Certificate No.",
+     "type": "text",
+     "at": "T12/R3/C1"
+    },
+    {
+     "label": "Document no.",
+     "type": "text",
+     "at": "T12/R3/C4"
+    },
+    {
+     "label": "Date received",
+     "type": "date",
+     "at": "T12/R4/C4"
+    }
+   ]
+  },
+  {
+   "label": "Back Page",
+   "type": "group",
+   "children": [
+    {
+     "label": "Certificate No.",
+     "type": "text",
+     "at": "T14/R1/C2"
+    },
+    {
+     "label": "Sale Authorization Product Log",
+     "type": "detail_table",
+     "at": "T15/R2/C1",
+     "children": [
+      {
+       "label": "Batch no.",
+       "type": "text"
+      },
+      {
+       "label": "Report form No.",
+       "type": "text"
+      },
+      {
+       "label": "Product item number, name, and amount",
+       "type": "text"
+      },
+      {
+       "label": "Total price",
+       "type": "number"
+      },
+      {
+       "label": "Customs Signature",
+       "type": "text"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

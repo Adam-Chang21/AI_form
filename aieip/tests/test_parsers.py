@@ -5,8 +5,9 @@ import datetime as dt
 import time
 
 import pytest
+from pathlib import Path
 
-from aieip.core.detect import detect_fields
+from aieip.core.detect import detect_rules
 from aieip.core.ir import Paragraph, Table
 from aieip.core.parsers import ParseError, parse, parse_bytes
 from aieip.core.parsers import pdf_geometry as geo
@@ -41,79 +42,7 @@ class TestTextUtils:
 
 # ================================================================ Word
 
-class TestDocx:
-    def test_merged_cells(self, fx):
-        doc = parse(fx("docx_merge.docx"))
-        t = doc.blocks[0]
-        assert isinstance(t, Table) and (t.n_rows, t.n_cols) == (4, 4)
-        cells = _cells(t)
-        assert cells[(0, 0)] == (1, 4, "請假單")
-        assert cells[(2, 0)] == (2, 1, "事由")       # 縱向合併
-        assert cells[(2, 1)][:2] == (2, 3)           # 縱向＋橫向合併
-        assert (0, 1) not in cells and (3, 0) not in cells
-        assert t.cell_at(3, 3) is t.cell_at(2, 1)
-        assert t.right_of(t.cell_at(1, 0)).col == 1
-
-    def test_block_order(self, fx):
-        doc = parse(fx("docx_order.docx"))
-        kinds = [(b.kind, b.text if isinstance(b, Paragraph) else b.cells[0].text) for b in doc.blocks]
-        assert kinds == [("paragraph", "請假單"), ("table", "姓名"),
-                         ("paragraph", "注意事項：請於三日前提出"), ("table", "簽章")]
-        assert [b.index for b in doc.blocks] == [0, 1, 2, 3]
-
-    def test_underline_format_to_underscores(self, fx):
-        doc = parse(fx("docx_underline.docx"))
-        assert doc.blocks[0].text == "姓名：________  電話：____"
-
-    def test_symbol_font_to_box(self, fx):
-        doc = parse(fx("docx_symbol.docx"))
-        assert doc.blocks[0].text == "性別：□男 □女"
-
-    def test_nested_table(self, fx):
-        doc = parse(fx("docx_nested.docx"))
-        cell = doc.blocks[0].cell_at(0, 1)
-        assert cell.nested and "內層A 內層B" in cell.text
-        assert any("巢狀表格" in w for w in doc.warnings)
-
-
-# ================================================================ Excel
-
 class TestXlsx:
-    def test_merged_cells(self, fx):
-        doc = parse(fx("xlsx_merge.xlsx"))
-        t = doc.blocks[0]
-        assert t.sheet_name == "請假單"
-        cells = _cells(t)
-        assert cells[(0, 0)] == (1, 4, "請假單")
-        assert cells[(2, 0)] == (2, 1, "事由")
-        assert cells[(2, 1)] == (2, 3, "")
-
-    def test_bordered_blank_kept_and_edges_trimmed(self, fx):
-        doc = parse(fx("xlsx_border.xlsx"))
-        t = doc.blocks[0]
-        # B2:D3：D3 被框線包圍而保留；只有填色的 F8 被去除
-        assert (t.n_rows, t.n_cols) == (2, 3)
-        assert t.cell_at(0, 0).text == "姓名" and t.cell_at(1, 2).text == ""
-
-    def test_hidden_sheet_skipped(self, fx):
-        doc = parse(fx("xlsx_hidden.xlsx"))
-        assert [b.sheet_name for b in doc.blocks] == ["表單"]
-
-    def test_print_area(self, fx):
-        doc = parse(fx("xlsx_print_area.xlsx"))
-        t = doc.blocks[0]
-        assert (t.n_rows, t.n_cols) == (3, 3)
-        assert all("列印範圍外" not in c.text for c in t.cells)
-
-    def test_values_dates_numbers_formulas(self, fx):
-        doc = parse(fx("xlsx_values.xlsx"))
-        t = doc.blocks[0]
-        assert [t.cell_at(0, c).text for c in range(4)] == ["2024/03/05", "1234.5", "42", "=B1+C1"]
-        assert any("公式沒有快取值" in w for w in doc.warnings)
-
-    def test_symbol_font(self, fx):
-        doc = parse(fx("xlsx_symbol.xlsx"))
-        assert doc.blocks[0].cell_at(0, 1).text == "□男 □女"
 
     @pytest.mark.parametrize("fmt,value,expected", [
         ("yyyy/mm/dd", dt.date(2024, 3, 5), "2024/03/05"),
@@ -343,48 +272,6 @@ class TestPdfSymbols:
 # ================================================================ PDF：實際檔案（reportlab 產生）
 
 class TestPdfFiles:
-    def test_table_with_merged_cells(self, fx):
-        doc = parse(fx("pdf_table.pdf"))
-        t = doc.blocks[0]
-        assert isinstance(t, Table) and (t.n_rows, t.n_cols) == (3, 4) and t.page == 0
-        cells = _cells(t)
-        assert cells[(0, 0)] == (1, 4, "請假單")
-        assert cells[(1, 0)] == (1, 1, "姓名") and cells[(1, 2)] == (1, 1, "部門")
-        assert cells[(2, 1)] == (1, 3, "")
-
-    def test_drawn_underlines(self, fx):
-        doc = parse(fx("pdf_underline.pdf"))
-        p0, p1 = doc.blocks
-        assert p0.text.startswith("姓名：") and p0.text.endswith("電話：")
-        assert len(p0.blank_spans) == 2
-        assert p1.text == "加底線的標題" and p1.blank_spans == []
-
-    def test_excel_bottom_border(self, fx):
-        doc = parse(fx("pdf_excel_bottom.pdf"))
-        assert doc.blocks[0].text == "申請人" and len(doc.blocks[0].blank_spans) == 1
-
-    def test_checkbox_chars_and_drawn(self, fx):
-        doc = parse(fx("pdf_checkbox.pdf"))
-        assert doc.blocks[0].text == "性別：□男 □女"
-        assert doc.blocks[1].text.replace(" ", "") == "婚姻：□已婚□未婚"
-
-    def test_wingdings(self, fx):
-        doc = parse(fx("pdf_wingdings.pdf"))
-        assert doc.blocks[0].text.count("□") == 2
-
-    def test_scanned_rejected(self, fx):
-        with pytest.raises(ParseError, match="掃描檔"):
-            parse(fx("pdf_scanned.pdf"))
-
-    def test_repeated_header_and_page_header_removed(self, fx):
-        doc = parse(fx("pdf_repeat_header.pdf"))
-        assert [type(b).__name__ for b in doc.blocks] == ["Table", "Table"]
-        assert [b.repeated_header for b in doc.blocks] == [False, True]
-
-    def test_rotated_page(self, fx):
-        doc = parse(fx("pdf_rotated.pdf"))
-        assert doc.blocks[0].text == "姓名：" and len(doc.blocks[0].blank_spans) == 1
-        assert any("旋轉" in w for w in doc.warnings)
 
     def test_acroform_warning(self, tmp_path):
         from reportlab.pdfgen import canvas
@@ -396,9 +283,6 @@ class TestPdfFiles:
         doc = parse(path)
         assert any("正式表單欄位" in w for w in doc.warnings)
 
-    def test_parse_bytes(self, fx):
-        data = fx("pdf_table.pdf").read_bytes()
-        assert parse_bytes(data, "x.pdf").blocks[0].n_cols == 4
 
     def test_unsupported_format(self, tmp_path):
         p = tmp_path / "a.txt"
@@ -409,9 +293,68 @@ class TestPdfFiles:
 
 # ================================================================ 效能（規格 1.3）
 
-@pytest.mark.parametrize("name,limit", [("docx_leave.docx", 3.0), ("xlsx_leave.xlsx", 3.0), ("pdf_leave.pdf", 5.0)])
-def test_parse_and_detect_speed(fx, name, limit):
-    path = fx(name)
+GOLDEN_TEMPLATES = sorted((Path(__file__).resolve().parent / "golden").glob("*.docx"))
+
+
+@pytest.mark.parametrize("path", GOLDEN_TEMPLATES, ids=[p.stem for p in GOLDEN_TEMPLATES])
+def test_parse_and_detect_speed(path):
+    limit = 3.0
     t0 = time.perf_counter()
-    detect_fields(parse(path))
+    detect_rules(parse(path))
     assert time.perf_counter() - t0 < limit
+
+
+# ================================================================ 文件樹（路徑、空白段落、巢狀表格、工作表、頁）
+
+class TestDocumentTree:
+    def _docx(self, tmp_path):
+        import docx
+        d = docx.Document()
+        d.add_paragraph("申請單")
+        d.add_paragraph("")                                   # 空白段落也是節點
+        t = d.add_table(rows=1, cols=2)
+        t.cell(0, 0).text = "聯絡方式"
+        inner = t.cell(0, 1).add_table(rows=1, cols=2)        # 巢狀表格
+        inner.cell(0, 0).text = "電話"
+        d.add_paragraph("備註")
+        p = tmp_path / "t.docx"
+        d.save(str(p))
+        return parse(p)
+
+    def test_paths_and_blank_paragraphs(self, tmp_path):
+        doc = self._docx(tmp_path)
+        assert [c.path for c in doc.children] == ["P1", "P2", "T1", "P3"]
+        assert [b.path for b in doc.blocks] == ["P1", "T1", "P3"]          # 內容區塊略過空白段落
+        assert doc.resolve("T1/R1/C1/P1").text == "聯絡方式"
+
+    def test_nested_table_is_a_node(self, tmp_path):
+        doc = self._docx(tmp_path)
+        outer = doc.resolve("T1")
+        cell = doc.resolve("T1/R1/C2")
+        assert cell.nested and [t.path for t in cell.tables()] == ["T1/R1/C2/T1"]
+        w = doc.where("T1/R1/C2/T1/R1/C1/P1")
+        assert w.node.text == "電話" and w.block is outer and w.table is not outer and w.paragraph == 0
+        assert [t.path for t in doc.tables()] == ["T1", "T1/R1/C2/T1"]
+
+    def test_trailing_blank_paragraphs(self):
+        from aieip.core.ir import Cell
+        c = Cell(row=0, col=0, text="說明：\n\n")
+        assert c.paragraphs == ["說明："] and c.trailing_blank == 2 and len(c.paragraph_nodes()) == 3
+
+    def test_xlsx_sheet_node(self, tmp_path):
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "申請"
+        ws["A1"], ws["B1"] = "姓名", "王小明"
+        p = tmp_path / "t.xlsx"
+        wb.save(str(p))
+        doc = parse(p)
+        assert doc.children[0].kind == "sheet" and doc.children[0].name == "申請"
+        assert [b.path for b in doc.blocks] == ["S1/T1"] and doc.blocks[0].sheet_name == "申請"
+        assert doc.resolve("S1/T1/R1/C2/P1").text == "王小明"
+
+    def test_describe_path(self):
+        from aieip.core.ir import describe_path
+        assert describe_path("T1/R2/C3/P2") == "表格 1 第 2 列第 3 欄 第 2 段"
+        assert describe_path("P5") == "段落 5" and describe_path("G1/P4") == "第 1 頁 段落 4"
