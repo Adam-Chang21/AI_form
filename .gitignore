@@ -10,3 +10,8 @@ approve/
 
 # VLM 實驗的截圖（可由 aieip.tools.vlm_experiment 重新產生）
 docs/experiments/*/images/
+
+# 不放上 GitHub 的檔案（只留在本機）
+plan.md
+ECN.docx
+docs/
